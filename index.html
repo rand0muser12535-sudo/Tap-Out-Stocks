@@ -894,7 +894,7 @@ document.addEventListener('pointerdown',musStart,{once:true});
 musIcon();
 
 /* ---------- leaderboard (localStorage + optional universal endpoint with safe fallback) ---------- */
-const LEADERBOARD_URL='';
+const LEADERBOARD_URL='https://tapout-leaderboard.rand0muser12535.workers.dev';
 let BEST=0,NAME='',bestDirty=false,lastSent={rb:-1,best:-1},lastSubmit=0,lbAsked=false;
 try{BEST=+safeGet('tapout-best')||0;NAME=safeGet('tapout-name')||''}catch(e){}
 function saveBest(){if(!bestDirty)return;bestDirty=false;safeSet('tapout-best',String(BEST))}
