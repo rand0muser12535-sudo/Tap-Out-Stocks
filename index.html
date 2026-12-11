@@ -404,18 +404,22 @@ ITEMS.forEach(it=>{
   rows[it.id]={b,pips:[...d.querySelectorAll('.pips i')]};
 });
 function buy(it){
-  const c=price(it);
-  if(it.lv()>=it.max||S.wallet<c)return;
-  S.wallet=+(S.wallet-c).toFixed(2);it.buy();S.say=['Pleasure doing business!','Smart move.','Come again!','That will serve you well.'][Math.floor(Math.random()*4)];
+  const cost=price(it);
+  if(it.lv()>=it.max||S.wallet<cost)return;
+  S.wallet=+(S.wallet-cost).toFixed(2);
+  it.buy();
+  if(S.wallet>BEST){BEST=S.wallet;bestDirty=true;saveBest()}
+  ching();
+  S.say='Great pick!';
+  S.msg='Bought '+it.name+'!';
   ui();
+  autoSubmit();
 }
 
-/* ---------- stats, history & milestones ---------- */
 let H={n:0,list:[]};
-try{const d=JSON.parse(safeGet('tapout-history'));if(d&&Array.isArray(d.list))H=d}catch(e){}
-H.list.forEach(m=>{if(m.sym==='DOGC')m.sym='PRTK'});
+try{const h=JSON.parse(safeGet('tapout-history'));if(h&&Array.isArray(h.list))H={n:+h.n||0,list:h.list}}catch(e){}
 
-let STATS={wins:0,cashOuts:0,hires:0};
+let STATS={wins:0,cashOuts:0,hires:0,extremeHotSeen:false,hotWins:0,maxLuck:0};
 try{const st=JSON.parse(safeGet('tapout-stats'));if(st&&typeof st==='object')STATS={...STATS,...st}}catch(e){}
 function saveStats(){safeSet('tapout-stats',JSON.stringify(STATS))}
 
@@ -425,7 +429,17 @@ const MILESTONES=[
  {id:'first_hire',icon:'🧑‍💼',name:'Team Builder',desc:'Hire your first passive worker',reward:20,check:()=>STATS.hires>=1},
  {id:'bank_1k',icon:'🏦',name:'Four Figures',desc:'Reach $1,000.00 in cash or peak cash',reward:40,check:()=>Math.max(S.wallet,BEST)>=1000},
  {id:'bank_10k',icon:'💎',name:'Market Regular',desc:'Reach $10,000.00 in cash or peak cash',reward:75,check:()=>Math.max(S.wallet,BEST)>=10000},
- {id:'first_rb',icon:'🔁',name:'Cycle Breaker',desc:'Complete your first Rebirth',reward:120,check:()=>RB>=1}
+ {id:'first_rb',icon:'🔁',name:'Cycle Breaker',desc:'Complete your first Rebirth',reward:120,check:()=>RB>=1},
+ {id:'extreme_hot',icon:'🔥',name:'Extreme Heat',desc:'Witness an Extreme-risk stock become the hot stock',reward:50,check:()=>!!STATS.extremeHotSeen},
+ {id:'ten_cashouts',icon:'🏃',name:'Quick Reflexes',desc:'Cash out of 10 runs total',reward:35,check:()=>STATS.cashOuts>=10},
+ {id:'twenty_wins',icon:'🚀',name:'Consistent Trader',desc:'Finish 20 winning cash-outs',reward:65,check:()=>STATS.wins>=20},
+ {id:'hot_profit',icon:'⭐',name:'Hot Hand',desc:'Finish a winning cash-out while trading the hot stock',reward:45,check:()=>STATS.hotWins>=1},
+ {id:'five_hot_wins',icon:'🌟',name:'Trend Chaser',desc:'Finish 5 winning cash-outs while trading the hot stock',reward:90,check:()=>STATS.hotWins>=5},
+ {id:'three_hires',icon:'🏢',name:'Desk Manager',desc:'Hire 3 passive workers across your runs',reward:55,check:()=>STATS.hires>=3},
+ {id:'max_luck',icon:'🍀',name:'Four-Leaf Vault',desc:'Reach Luck level 10 (including Rebirth bonuses)',reward:85,check:()=>Math.max(STATS.maxLuck||0,LK())>=10},
+ {id:'bank_50k',icon:'🏛️',name:'High Roller',desc:'Reach $50,000.00 in cash or peak cash',reward:150,check:()=>Math.max(S.wallet,BEST)>=50000},
+ {id:'bank_250k',icon:'👑',name:'Rebirth Ready',desc:'Reach $250,000.00 in cash or peak cash',reward:300,check:()=>Math.max(S.wallet,BEST)>=250000},
+ {id:'three_rb',icon:'🌀',name:'Time Weaver',desc:'Complete 3 Rebirths',reward:250,check:()=>RB>=3}
 ];
 let claimedMiles={};
 try{const cm=JSON.parse(safeGet('tapout-miles'));if(cm&&typeof cm==='object')claimedMiles=cm}catch(e){}
@@ -435,7 +449,11 @@ function record(kind,end){
   const st=STOCKS[sel];
   const profit=end-S.stake;
   if(kind==='Cashed out'||kind==='Auto cash-out'||kind==='Trailing Stop')STATS.cashOuts++;
-  if(profit>0)STATS.wins++;
+  if(profit>0){
+    STATS.wins++;
+    if(st.sym===hotSym())STATS.hotWins++;
+  }
+  if(LK()>(STATS.maxLuck||0))STATS.maxLuck=LK();
   saveStats();
   H.n++;H.list.unshift({n:H.n,sym:st.sym,logo:st.logo,stake:S.stake,end:+Number(end||0).toFixed(2),kind});
   H.list=H.list.slice(0,40);
@@ -605,11 +623,30 @@ function renderRb(){
 
 /* ---------- hot star: moves to a different stock every 2 minutes ---------- */
 const HOT_MS=120000, HOT_BOOST=7;
-let hot=Math.floor(Math.random()*STOCKS.length), hotAt=Date.now()+HOT_MS;
+const HOT_WEIGHTS={Safe:4,Low:3,Medium:2,High:0.5,Extreme:0.25};
+function pickHotIndex(excludeIdx){
+  const pool=STOCKS.map((st,i)=>({i,w:i===excludeIdx?0:(HOT_WEIGHTS[st.risk]||1)}));
+  const total=pool.reduce((sum,x)=>sum+x.w,0);
+  let r=Math.random()*total;
+  for(const x of pool){
+    r-=x.w;
+    if(r<=0)return x.i;
+  }
+  return pool[0].i;
+}
+let hot=pickHotIndex(-1), hotAt=Date.now()+HOT_MS;
 const hotSym=()=>STOCKS[hot].sym;
+function checkHotMilestone(){
+  if(STOCKS[hot]&&STOCKS[hot].risk==='Extreme'&&!STATS.extremeHotSeen){
+    STATS.extremeHotSeen=true;
+    saveStats();
+    renderMiles();
+  }
+}
+checkHotMilestone();
 function moveStar(){
-  let n;do{n=Math.floor(Math.random()*STOCKS.length)}while(n===hot);
-  hot=n;hotAt=Date.now()+HOT_MS;
+  hot=pickHotIndex(hot);hotAt=Date.now()+HOT_MS;
+  checkHotMilestone();
   tone(988,0,0.5,'sine',0.04);tone(1319,0.12,0.6,'sine',0.03);
   const hb=$('hotbar');hb.classList.remove('flash');void hb.offsetWidth;hb.classList.add('flash');
   ui();
@@ -689,6 +726,7 @@ function cashOut(pre){
 }
 function ui(){
   if(S.wallet>BEST){BEST=S.wallet;bestDirty=true}
+  if(LK()>(STATS.maxLuck||0)){STATS.maxLuck=LK();saveStats()}
   const running=S.phase==='run'&&S.cashIdx<0;
   const n=S.series.length,v=n?S.series[n-1]:0;
   $('wallet').textContent=fmt(S.wallet);$('shopCash').textContent=fmt(S.wallet);
