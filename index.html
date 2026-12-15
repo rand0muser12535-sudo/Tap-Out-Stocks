@@ -687,9 +687,44 @@ function stepTick(){
   if(S.phase!=='run'||S.series.length===0)return;
   const last=S.series[S.series.length-1];
   const st=STOCKS[sel]||STOCKS[0];
-  const downChance=Math.max(8,Math.min(92,(DOWN[LK()]||50)-(sel===hotIdx?10:0)));
+  const isHot=sel===hotIdx;
+
+  // Random market crash check: much less frequent on hot stocks and easier/lower-risk stocks,
+  // while still occurring more often on harder (High / Extreme) risk stocks.
+  const riskMult=st.risk==='Extreme'?2.7:(st.risk==='High'?1.85:(st.risk==='Medium'?0.95:(st.risk==='Low'?0.32:0.15)));
+  const hotCrashShield=isHot?0.22:1.0;
+  const luckMitigation=Math.max(0.30,1-LK()*0.06);
+  const crashChance=st.crash*riskMult*hotCrashShield*luckMitigation;
+
+  if(S.series.length>4&&Math.random()<crashChance){
+    clearInterval(timer);
+    const salvage=+(last*(0.05+Math.random()*0.15)).toFixed(2);
+    S.series.push(salvage);
+    S.candles.push({o:last,c:salvage,h:last,l:salvage});
+    S.phase='idle';
+
+    const pnl=+(salvage-S.stake).toFixed(2);
+    STATS.cashOuts=(STATS.cashOuts||0)+1;
+    saveStats();
+
+    HIST.unshift({sym:st.sym,pnl,win:false});
+    if(HIST.length>12)HIST.pop();
+
+    S.msg=`💥 CRASH! ${st.sym} plunged suddenly! You salvaged ${fmt(salvage)} (${fmt(pnl)}).`;
+    tone(190,0,0.32,'sawtooth',0.045,65);
+    checkMilestones();
+    ui();
+    drawChart();
+    return;
+  }
+
+  // Higher overall chance of going up across stocks, further boosted on the hot stock and via Luck
+  const baseDownPct=(DOWN[LK()]||50)-8;
+  const hotDownDiscount=isHot?14:0;
+  const easeDownDiscount=st.risk==='Safe'?6:(st.risk==='Low'?4:0);
+  const downChance=Math.max(6,Math.min(85,baseDownPct-hotDownDiscount-easeDownDiscount));
   const goDown=Math.random()*100<downChance;
-  const mag=Math.abs((Math.random()-0.35)*st.vol*2.2)+(sel===hotIdx&&!goDown?treeHotBonus():0);
+  const mag=Math.abs((Math.random()-0.32)*st.vol*2.2)+(isHot&&!goDown?treeHotBonus()+0.004:0);
   const clamped=Math.min(st.clamp,mag);
   const next=Math.max(0.01,+(last*(goDown?(1-clamped):(1+clamped))).toFixed(2));
 
