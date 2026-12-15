@@ -364,7 +364,6 @@ canvas#chartCanvas{width:100%;height:100%;display:block}
     <div class="rb-top">
       <span class="rb-pts" id="rbPtsLbl">Rebirth Points: 0 RP</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="rb-act" id="rbGrantBtn" title="Grant bonus RP to explore more tree branches">+3 Bonus RP</button>
         <button type="button" class="rb-act sec" id="rbRefundBtn">Refund RP</button>
       </div>
     </div>
@@ -849,10 +848,14 @@ const SKILL_NODES=[
 
 let RB=0, RP=0, RBpending=false, RBbusy=false, UNLOCKED={}, selectedSkillId='root';
 try{
+  if(!safeGet('tapout-rebirth-reset-v1')){
+    safeSet('tapout-rebirth-reset-v1','1');
+    safeSet('tapout-rebirth',JSON.stringify({n:0,rp:0,pending:false,nodes:{}}));
+  }
   const d=JSON.parse(safeGet('tapout-rebirth'));
   if(d){
     RB=d.n||0;
-    RP=typeof d.rp==='number'?d.rp:Math.max(0,(d.n||0)-Object.values(d.nodes||{}).filter(Boolean).length);
+    RP=typeof d.rp==='number'?d.rp:Math.max(0,(d.n||0)*3-Object.values(d.nodes||{}).filter(Boolean).length);
     RBpending=!!d.pending;
     if(d.nodes&&typeof d.nodes==='object')UNLOCKED=d.nodes;
   }
@@ -1333,14 +1336,6 @@ $('musBtn').onclick=()=>{
 
 $('treeBtn').onclick=openTreeModal;
 $('rbContinueBtn').onclick=closeTreeModal;
-$('rbGrantBtn').onclick=()=>{
-  RP+=3;
-  saveRb();
-  ching();
-  renderRbTree();
-  ui();
-  showToast('Added +3 Rebirth Points');
-};
 $('rbRefundBtn').onclick=refundRbTree;
 $('rebirthBtn').onclick=startRebirth;
 
