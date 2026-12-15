@@ -22,6 +22,9 @@ html,body{width:100%;min-height:100%;background:#0a0d14;color:#eef2f7;font-famil
 .icon-btn:hover{border-color:#3b4b6b;background:#171e2d}
 .icon-btn:active{transform:scale(.96)}
 .icon-btn.active{border-color:#38bdf8;color:#7dd3fc;background:#0f2233}
+.restart-btn{background:#1c2230;border:1px solid #33415c;border-radius:16px;padding:0 14px;color:#e2e8f0;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.restart-btn:hover{border-color:#4b5f85;background:#232c3e}
+.restart-btn:active{transform:scale(.97)}
 
 .rebirth-btn{background:#3b2366;border:1px solid #6d3fd4;border-radius:16px;padding:0 18px;color:#f3e8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,filter .12s,opacity .15s}
 .rebirth-btn:hover:not(:disabled){filter:brightness(1.12)}
@@ -224,6 +227,7 @@ canvas#chartCanvas{width:100%;height:100%;display:block}
     <button class="icon-btn active" id="musBtn" title="Toggle Music" aria-label="Toggle Music">🎵</button>
     <button class="icon-btn" id="lbBtn" title="Leaderboard" aria-label="Leaderboard">🏆</button>
     <button class="icon-btn" id="treeBtn" title="Rebirth Skill Tree" aria-label="Rebirth Skill Tree">🌳</button>
+    <button class="restart-btn" id="restartBtn" title="Restart Current Run" aria-label="Restart Current Run">🔄 Restart</button>
     <button class="rebirth-btn" id="rebirthBtn" disabled>
       <span>🔁 Rebirth</span>
       <small>$250,000</small>
@@ -350,6 +354,23 @@ canvas#chartCanvas{width:100%;height:100%;display:block}
       <button type="button" class="rb-act" id="saveScoreBtn">Save Best</button>
     </div>
     <div id="lbList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- Restart Confirmation Modal -->
+<div class="overlay" id="restartOv">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-head">
+      <h3>🔄 Restart Run?</h3>
+      <button type="button" class="x-btn" id="closeRestart">Close</button>
+    </div>
+    <p style="font-size:13px;color:#cbd5e1;line-height:1.45">
+      This resets your current run's cash, hired worker, active shop buffs, and trade history back to your starting run bankroll. Your Rebirth level, Rebirth Points, and Skill Tree upgrades are kept.
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+      <button type="button" class="x-btn" id="cancelRestartBtn">Cancel</button>
+      <button type="button" class="rb-act" id="confirmRestartBtn">Restart Run</button>
+    </div>
   </div>
 </div>
 
@@ -1370,6 +1391,18 @@ $('musBtn').onclick=()=>{
 };
 
 $('treeBtn').onclick=openTreeModal;
+$('restartBtn').onclick=()=>{
+  if(RBbusy)return;
+  $('restartOv').classList.add('open');
+};
+$('closeRestart').onclick=()=>$('restartOv').classList.remove('open');
+$('cancelRestartBtn').onclick=()=>$('restartOv').classList.remove('open');
+$('confirmRestartBtn').onclick=()=>{
+  $('restartOv').classList.remove('open');
+  HIST=[];
+  resetRun();
+  showToast('Run restarted');
+};
 $('rbContinueBtn').onclick=closeTreeModal;
 $('rbRefundBtn').onclick=refundRbTree;
 $('rebirthBtn').onclick=startRebirth;
@@ -1397,7 +1430,7 @@ document.querySelectorAll('.chip').forEach(ch=>{
 $('startBtn').onclick=startRun;
 $('cashBtn').onclick=cashOut;
 
-['hireOv','mileOv','dailyOv','lbOv','rbOv'].forEach(id=>{
+['hireOv','mileOv','dailyOv','lbOv','restartOv','rbOv'].forEach(id=>{
   $(id).onclick=e=>{
     if(e.target.id===id){
       if(id==='rbOv')closeTreeModal();
@@ -1409,7 +1442,7 @@ $('cashBtn').onclick=cashOut;
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     $('shopBackdrop').classList.remove('open');
-    ['hireOv','mileOv','dailyOv','lbOv','rbOv'].forEach(id=>{
+    ['hireOv','mileOv','dailyOv','lbOv','restartOv','rbOv'].forEach(id=>{
       if(id==='rbOv')closeTreeModal();
       else $(id).classList.remove('open');
     });
