@@ -5,381 +5,479 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tap Out Stocks</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;background:#090d16;color:#e6edf7;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden}
-#app{display:flex;flex-direction:column;width:100%;height:100%;max-width:1180px;margin:0 auto;padding:18px 24px 20px;gap:14px}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;background:#0a0d14;color:#eef2f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;overflow-x:hidden}
+#app{max-width:1020px;margin:0 auto;padding:18px 20px 36px;display:flex;flex-direction:column;gap:14px}
 
 /* top bar */
-.top{display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
-.stat-card{background:#121826;border:1px solid #222c42;border-radius:14px;padding:10px 16px;min-width:136px;display:flex;flex-direction:column;gap:2px}
-.stat-card small{font-size:11px;color:#8fa0bd;font-weight:600}
-.stat-card strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#f8fafc;line-height:1.15}
-.bon-card{background:#121826;border:1px solid #222c42;border-radius:14px;padding:10px 16px;min-width:142px;display:flex;flex-direction:column;gap:2px}
-.bon-card small{font-size:11px;color:#8fa0bd;font-weight:600}
-.bon-card strong{font-size:14px;font-weight:800;color:#f1f5f9;line-height:1.25}
-.bon-card span{font-size:11px;color:#94a3b8;font-weight:600}
+.topbar{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.stat-card{background:#121722;border:1px solid #222b3d;border-radius:16px;padding:12px 18px;display:flex;flex-direction:column;justify-content:center;min-width:138px}
+.stat-card small{font-size:12px;color:#8e9bb0;font-weight:600}
+.stat-card strong{font-size:22px;font-weight:800;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums}
+.shop-btn{background:#f5b700;color:#111418;border:0;border-radius:16px;padding:0 22px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 16px #f5b70033;transition:transform .12s,filter .12s}
+.shop-btn:hover{filter:brightness(1.06)}
+.shop-btn:active{transform:scale(.97)}
 
-.shopbtn{background:linear-gradient(180deg,#fbbf24,#d97706);color:#140e04;border:0;border-radius:14px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #854d0e;display:flex;align-items:center;gap:8px;height:58px}
-.shopbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #854d0e}
+.icon-btn{width:48px;background:#121722;border:1px solid #222b3d;border-radius:16px;color:#e2e8f0;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.icon-btn:hover{border-color:#3b4b6b;background:#171e2d}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn.active{border-color:#38bdf8;color:#7dd3fc;background:#0f2233}
 
-.iconbtn{width:44px;height:58px;background:#121826;border:1px solid #222c42;border-radius:14px;color:#cbd5e1;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:border-color .15s,background .15s}
-.iconbtn:hover{border-color:#3b4b6e;background:#172033}
-.iconbtn.off{opacity:.45}
-.iconbtn.dot::after{content:'';position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:999px;background:#4ade80}
+.rebirth-btn{background:#3b2366;border:1px solid #6d3fd4;border-radius:16px;padding:0 18px;color:#f3e8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,filter .12s,opacity .15s}
+.rebirth-btn:hover:not(:disabled){filter:brightness(1.12)}
+.rebirth-btn:active:not(:disabled){transform:scale(.97)}
+.rebirth-btn:disabled{opacity:.45;cursor:not-allowed}
+.rebirth-btn span{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rebirth-btn small{font-size:11px;color:#c4b5fd;margin-top:1px}
 
-.rebirth{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border:0;border-radius:14px;padding:8px 16px;height:58px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #4c1d95;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-width:96px}
-.rebirth:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #4c1d95}
-.rebirth:disabled{background:#151c2c;border:1px solid #242f46;color:#64748b;box-shadow:none;cursor:not-allowed}
-.rebirth small{font-size:10px;opacity:.85;font-weight:700;margin-top:2px}
+.slot{margin-left:auto;width:82px;min-height:66px;background:#0f141f;border:1px dashed #2a364d;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative;color:#94a3b8;font-size:12px;font-weight:700;padding:6px;transition:border-color .15s,background .15s}
+.slot:hover{border-color:#475569;background:#141b29}
+.slot .plus{font-size:18px;line-height:1}
+.slot.full{border-style:solid;border-color:#2e4a3e;background:#101d18;color:#dcfce7}
+.slot.full span:last-child{font-size:10px;color:#4ade80;font-variant-numeric:tabular-nums}
+.pop{position:absolute;top:-6px;right:4px;font-size:11px;font-weight:800;color:#4ade80;pointer-events:none;animation:popUp .9s ease forwards}
+@keyframes popUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
 
-.slot{width:76px;height:58px;border-radius:14px;border:1px dashed #2d3a54;background:#0e1422;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .15s,background .15s;flex-shrink:0}
-.slot:hover{border-color:#64748b;background:#141d30}
-.slot.full{border:1px solid #38496b;border-style:solid;background:#131c2e}
-.slot .plus{font-size:18px;line-height:1;color:#cbd5e1;font-weight:700}
-.slot span{font-size:10px;color:#94a3b8;font-weight:700;margin-top:2px}
-.slot.full span{color:#f8fafc;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot .av{width:30px;height:30px}
-.pop{position:absolute;top:-6px;right:4px;font-size:11px;font-weight:800;color:#4ade80;text-shadow:0 1px 4px #000;pointer-events:none;animation:pop .9s ease-out forwards}
-@keyframes pop{0%{opacity:1;transform:translateY(4px)}100%{opacity:0;transform:translateY(-18px)}}
+.buffs{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
+.bchip{background:#182030;border:1px solid #2b3954;color:#cbd5e1;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
 
-/* hot stock banner */
-.hotbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1a160c;border:1px solid #3d3114;border-radius:12px;padding:9px 16px;font-size:13px;flex-shrink:0}
-.hotbar .left{display:flex;align-items:center;gap:8px;min-width:0}
-.hotbar b{color:#fbbf24}
-.hotbar span.muted{color:#cbd5e1}
-.hotbar .cd{font-variant-numeric:tabular-nums;color:#fbbf24;font-weight:700;font-size:12px;white-space:nowrap}
+/* hot banner */
+.hot-bar{background:#171510;border:1px solid #453816;border-radius:14px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap}
+.hot-left{display:flex;align-items:center;gap:8px;color:#fde68a;font-weight:600}
+.hot-left strong{color:#fff;font-weight:800}
+.hot-timer{color:#cbd5e1;font-size:12px;font-variant-numeric:tabular-nums}
 
-/* stock selector strip */
-.stock-row{display:flex;align-items:stretch;gap:10px;flex-shrink:0}
-.stocks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-width:0}
-.st{background:#111726;border:1px solid #20293d;border-radius:14px;padding:11px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;transition:border-color .12s,background .12s;color:#e6edf7;position:relative;min-width:0}
-.st:hover{border-color:#344363;background:#161f33}
-.st.active{border-color:#eab308;background:#151c2e;box-shadow:inset 0 0 0 1px #eab30833}
-.st .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#182136;border:1px solid #283552;flex-shrink:0}
-.st .meta{min-width:0;flex:1}
-.st .row1{display:flex;align-items:center;gap:6px}
-.st .sym{font-weight:800;font-size:14px;color:#f8fafc}
-.st .nm{font-size:11px;color:#8fa0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st .rsk{font-size:11px;font-weight:700;margin-top:3px}
-.st .hotstar{position:absolute;top:8px;right:10px;font-size:12px}
+/* stock strip */
+.stock-row{display:grid;grid-template-columns:repeat(4,1fr) 54px;gap:10px;align-items:stretch}
+.stock-card{background:#121722;border:1px solid #222b3d;border-radius:14px;padding:11px 14px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:border-color .15s,background .15s,transform .1s}
+.stock-card:hover{border-color:#364563;background:#161d2b}
+.stock-card.active{border-color:#eab308;background:#191b16;box-shadow:0 0 0 1px #eab30855}
+.stock-top{display:flex;align-items:center;gap:7px}
+.stock-ico{font-size:15px}
+.stock-sym{font-size:14px;font-weight:800;color:#f8fafc}
+.stock-star{color:#facc15;font-size:13px}
+.stock-name{font-size:11px;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-risk{font-size:11px;font-weight:700;margin-top:2px}
+.risk-safe{color:#4ade80}
+.risk-low{color:#86efac}
+.risk-med{color:#facc15}
+.risk-high{color:#fb923c}
+.risk-ext{color:#f87171}
 
-.pnav{width:54px;background:#111726;border:1px solid #20293d;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0}
-.pnav button{background:transparent;border:0;color:#94a3b8;font-size:11px;font-weight:800;cursor:pointer;padding:2px 8px;line-height:1}
-.pnav button:hover{color:#f8fafc}
-.pnav span{font-size:11px;font-weight:700;color:#64748b;font-variant-numeric:tabular-nums}
+.page-btn{background:#121722;border:1px solid #222b3d;border-radius:14px;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:11px;font-weight:800}
+.page-btn:hover{border-color:#3b4b6b;background:#171e2d}
 
-/* chart card */
-.chart-wrap{position:relative;flex:1;min-height:0;background:#0e1422;border:1px solid #1e273b;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.chart-head{position:absolute;top:16px;left:20px;right:20px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2;gap:12px;flex-wrap:wrap}
-.pair{display:flex;flex-direction:column;gap:2px}
-.pair-top{display:flex;align-items:center;gap:8px}
-.pair h2{margin:0;font-size:19px;font-weight:800;color:#f8fafc;letter-spacing:.01em}
-.pair .subline{font-size:12px;color:#7c8da8}
-.dash-pill{font-size:11px;color:#94a3b8;background:#172033;border:1px solid #273552;border-radius:6px;padding:1px 7px;font-weight:700}
+/* chart panel */
+.chart-panel{background:#111622;border:1px solid #20293b;border-radius:18px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chart-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chart-title h2{font-size:20px;font-weight:800;color:#f8fafc;display:flex;align-items:center;gap:6px}
+.chart-title span{font-size:12px;color:#8e9bb0}
+.chart-meta{display:flex;align-items:center;gap:12px}
+.live-px{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#e2e8f0}
+.live-px.up{color:#4ade80}
+.live-px.dn{color:#f87171}
+.mode-switch{background:#0b0f17;border:1px solid #232d42;border-radius:999px;padding:3px;display:flex;gap:2px}
+.mode-switch button{background:transparent;border:0;color:#8e9bb0;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.mode-switch button.on{background:#222c42;color:#f8fafc}
 
-.live{display:flex;align-items:center;gap:10px;pointer-events:auto;flex-wrap:wrap}
-.m-switch{display:inline-flex;background:#131b2e;border:1px solid #24304a;border-radius:10px;padding:3px;gap:2px}
-.m-switch button{border:0;background:transparent;color:#94a3b8;font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
-.m-switch button.on{background:#1f2c47;color:#f8fafc}
-.pnl{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:10px;background:#131b2e;border:1px solid #24304a;display:none}
-.pnl.show{display:inline-flex}
-.pnl.pos{color:#4ade80;border-color:#1f4d32;background:#0f2418}
-.pnl.neg{color:#f87171;border-color:#572323;background:#241111}
-.pnl.flat{color:#cbd5e1}
-canvas{display:block;width:100%;height:100%}
+.canvas-box{position:relative;width:100%;height:340px;border-radius:14px;overflow:hidden;background:#0d121c;border:1px solid #1a2232}
+canvas#chartCanvas{width:100%;height:100%;display:block}
+.entry-tag{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#37496b;color:#f1f5f9;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;pointer-events:none;letter-spacing:.4px}
 
-/* bottom controls */
-.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 0;flex-shrink:0;flex-wrap:wrap}
-.status{font-size:13px;color:#94a3b8;min-width:0;flex:1}
-.right-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.betbox{display:flex;align-items:center;gap:8px}
-.betbox label{font-size:12px;color:#94a3b8;font-weight:700}
-.amt{width:92px;background:#111726;border:1px solid #25314b;border-radius:10px;padding:8px 10px;color:#f8fafc;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
-.amt:focus{outline:none;border-color:#60a5fa}
-.chip{background:#141c2e;border:1px solid #24304a;color:#cbd5e1;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700;cursor:pointer}
-.chip:hover{border-color:#3a4c73;background:#1a243b}
+/* controls */
+.status-line{font-size:13px;color:#cbd5e1;min-height:20px}
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.invest-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.invest-group label{font-size:13px;font-weight:700;color:#cbd5e1}
+.invest-group input{width:110px;background:#121722;border:1px solid #263147;border-radius:10px;padding:9px 12px;color:#f8fafc;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;outline:none}
+.invest-group input:focus{border-color:#3b82f6}
+.chip{background:#121722;border:1px solid #253046;border-radius:10px;padding:8px 12px;color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:#3c4d6e;background:#182030}
 
-.go{border:0;border-radius:11px;padding:9px 20px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .08s,opacity .15s}
-.go:active:not(:disabled){transform:translateY(2px)}
-.go:disabled{opacity:.35;cursor:not-allowed}
-.go.start{background:#16a34a;color:#f8fafc}
-.go.cash{background:#eab308;color:#140e04}
-.go.cash-idle{background:#7f1d1d;color:#fecaca}
+.action-group{display:flex;align-items:center;gap:10px}
+.btn-start{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:11px 28px;font-size:14px;font-weight:800;cursor:pointer;transition:filter .12s,transform .1s}
+.btn-start:hover:not(:disabled){filter:brightness(1.08)}
+.btn-start:active:not(:disabled){transform:scale(.98)}
+.btn-start:disabled{opacity:.4;cursor:not-allowed}
 
-/* whiteout rebirth transition */
-.whiteout{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:90}
-.whiteout.on{opacity:1;transition:opacity 3.3s ease-in}
-.whiteout.out{opacity:0;transition:opacity .7s ease-out}
+.btn-cash{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:11px 24px;font-size:14px;font-weight:800;cursor:pointer;transition:filter .12s,transform .1s}
+.btn-cash:hover:not(:disabled){filter:brightness(1.08)}
+.btn-cash:active:not(:disabled){transform:scale(.98)}
+.btn-cash:disabled{background:#1e293b;color:#64748b;cursor:not-allowed}
+
+.history-strip{display:flex;flex-wrap:wrap;gap:6px;min-height:10px}
+.h-pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;font-variant-numeric:tabular-nums}
+.h-pill.win{background:#0f291a;color:#4ade80;border:1px solid #1b4d2f}
+.h-pill.loss{background:#2a1215;color:#f87171;border:1px solid #522026}
 
 /* shop drawer */
-.scrim{position:fixed;inset:0;background:#00000088;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
-.scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;width:min(390px,92vw);height:100%;background:#101624;border-left:1px solid #222d45;transform:translateX(100%);transition:transform .24s cubic-bezier(.22,.8,.36,1);z-index:40;display:flex;flex-direction:column;padding:18px;gap:12px;overflow-y:auto}
-.drawer.open{transform:translateX(0)}
-.dhead{display:flex;align-items:center;justify-content:space-between}
-.dhead h3{margin:0;font-size:18px;color:#f8fafc}
-.xbtn{background:#182136;border:1px solid #2b3957;color:#cbd5e1;border-radius:9px;width:32px;height:32px;font-size:15px;font-weight:800;cursor:pointer}
-.item{background:#151d30;border:1px solid #24314d;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.item b{display:block;font-size:14px;color:#f8fafc}
-.item small{display:block;font-size:12px;color:#94a3b8;margin-top:2px}
-.item button{background:linear-gradient(180deg,#fbbf24,#d97706);color:#140e04;border:0;border-radius:10px;padding:8px 13px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
-.item button:disabled{background:#1f293d;color:#64748b;cursor:not-allowed}
-.rst{margin-top:auto;background:#261318;border:1px solid #5c2430;color:#fca5a5;border-radius:11px;padding:10px;font-weight:800;font-size:12px;cursor:pointer}
-.rst:hover{background:#361820}
+.drawer-backdrop{position:fixed;inset:0;background:#00000088;display:none;justify-content:flex-end;z-index:50}
+.drawer-backdrop.open{display:flex}
+.drawer{width:100%;max-width:390px;background:#111622;border-left:1px solid #232d42;height:100%;padding:20px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.drawer-top{display:flex;align-items:center;justify-content:space-between}
+.drawer-top h3{font-size:18px;font-weight:800}
+.x-btn{background:#1b2436;border:1px solid #2c3954;color:#e2e8f0;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.shopkeeper{background:#161d2c;border:1px solid #2c3a56;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.shopkeeper-av{width:46px;height:46px;border-radius:12px;background:#222c42;border:1px solid #3c4f75;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.shopkeeper b{font-size:13px;color:#f8fafc;display:block}
+.shopkeeper small{font-size:12px;color:#cbd5e1;display:block;margin-top:2px;line-height:1.35}
+.shop-item{background:#161d2c;border:1px solid #253149;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shop-item b{font-size:14px;display:block}
+.shop-item small{font-size:12px;color:#94a3b8;display:block;margin-top:2px}
+.shop-item button{background:#f5b700;color:#111418;border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.shop-item button:disabled{background:#283142;color:#64748b;cursor:not-allowed}
 
 /* modals */
-.overlay{position:fixed;inset:0;background:#000000aa;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay{position:fixed;inset:0;background:#000000a6;display:none;align-items:center;justify-content:center;padding:16px;z-index:70;overflow-y:auto}
 .overlay.open{display:flex}
-.confirm{background:#121826;border:1px solid #283552;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center}
-.confirm p{margin:0 0 6px;font-size:15px;font-weight:700;color:#f8fafc}
-.confirm small{display:block;margin-bottom:16px;font-size:12px;color:#94a3b8}
-.cbtns{display:flex;gap:10px;justify-content:center}
-.cbtns button{border:0;border-radius:10px;padding:9px 18px;font-weight:800;cursor:pointer}
-#yes{background:#dc2626;color:#fff}
-#no{background:#1e293b;color:#e2e8f0}
+.modal-box{background:#121826;border:1px solid #26324a;border-radius:18px;padding:20px;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.modal-head{display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:18px;font-weight:800}
 
-.hirebox{background:#101624;border:1px solid #24314d;border-radius:18px;padding:20px;max-width:540px;width:100%;max-height:86vh;overflow-y:auto}
-.hirebox h3{margin:0 0 4px;font-size:18px;color:#f8fafc}
-.hirebox .sub{margin:0 0 14px;font-size:12px;color:#94a3b8}
-.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:560px){.hgrid{grid-template-columns:1fr}}
-.hcard{background:#151e31;border:1px solid #253350;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.hcard b{font-size:13px;color:#f8fafc}
-.hcard .role{font-size:11px;color:#94a3b8}
-.hcard .rate{font-size:13px;font-weight:800;color:#4ade80}
-.hcard button{margin-top:auto;width:100%;background:#16a34a;color:#fff;border:0;border-radius:9px;padding:7px;font-weight:800;font-size:12px;cursor:pointer}
-.hcard button:disabled{background:#1e293b;color:#64748b;cursor:not-allowed}
+.hire-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.hire-card{background:#171f30;border:1px solid #293650;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.hire-top{display:flex;align-items:center;gap:10px}
+.hire-top b{font-size:14px;display:block}
+.hire-top small{font-size:11px;color:#94a3b8}
+.hire-card button{background:#22c55e;color:#08130c;border:0;border-radius:10px;padding:8px;font-size:12px;font-weight:800;cursor:pointer}
+.hire-card button:disabled{background:#283244;color:#64748b;cursor:not-allowed}
 
-/* rebirth tree modal */
-.overlay.rb{background:radial-gradient(circle at 50% 45%,#3b1d6e,#0b0f1d 72%);flex-direction:column;gap:14px;text-align:center}
-.overlay.rb h2{margin:0;font-size:28px;letter-spacing:.12em;color:#f3e8ff;text-shadow:0 0 24px #c084fc}
-.overlay.rb p{margin:0;color:#e9d5ff;font-size:14px;max-width:520px}
-.rb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:680px;background:#161129;border:1px solid #6d28d9;border-radius:16px;padding:10px 16px;flex-wrap:wrap}
-.rb-pts{font-size:15px;font-weight:800;color:#fde047}
-.rb-tree{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:680px}
-.rb-node{background:#141026;border:1px solid #4c1d95;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left;color:#ede9fe}
-.rb-node.unlocked{border-color:#a855f7;box-shadow:0 0 14px #7e22ce44}
-.rb-node .rnh{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.rb-node b{font-size:14px}
-.rb-node small{color:#c4b5fd;font-size:12px;line-height:1.35}
-.rb-pips{display:flex;gap:4px;margin-top:2px}
-.rb-pips i{flex:1;height:6px;border-radius:4px;background:#3b1d6e}
-.rb-pips i.on{background:#c084fc}
-.rb-node button{margin-top:auto;border:0;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px;cursor:pointer;background:#a855f7;color:#fff}
-.rb-node button:disabled{background:#2a2242;color:#94a3b8;cursor:not-allowed}
-.rb-act{border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer;background:#22c55e;color:#07130b}
-.rb-act.sec{background:#2e254a;color:#ede9fe}
+.mile-row{background:#171f30;border:1px solid #26324a;border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mile-row.done{border-color:#22c55e55;background:#112219}
+.mile-row b{font-size:13px;display:block}
+.mile-row small{font-size:11px;color:#94a3b8}
+.mile-badge{font-size:12px;font-weight:800;color:#facc15;white-space:nowrap}
 
-/* leaderboard / milestones / daily */
-.lb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#151e31;border:1px solid #24314d;border-radius:11px;padding:9px 12px;margin-bottom:7px;font-size:13px}
-.lb-row.me{border-color:#eab308;background:#1d2538}
-.lb-rk{width:26px;font-weight:900;color:#fbbf24}
-.lb-nm{flex:1;font-weight:700;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb-sc{font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums}
-.lb-in{display:flex;gap:8px;margin-bottom:12px}
-.lb-in input{flex:1;background:#0b101b;border:1px solid #283552;border-radius:10px;padding:8px 11px;color:#f8fafc;font-size:13px;font-weight:700}
-.lb-in button{background:linear-gradient(180deg,#fbbf24,#d97706);color:#140e04;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer}
-.m-row{display:flex;align-items:center;gap:10px;background:#151e31;border:1px solid #24314d;border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.m-row.done{border-color:#1f5133;background:#102419}
-.m-row .ic{font-size:22px;width:30px;text-align:center}
-.m-row .bd{flex:1;min-width:0}
-.m-row b{display:block;font-size:13px;color:#f8fafc}
-.m-row small{display:block;font-size:11px;color:#94a3b8}
-.m-row .rw{font-size:12px;font-weight:800;color:#4ade80;white-space:nowrap}
-.toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%) translateY(16px);background:#151e31;border:1px solid #eab308;color:#f8fafc;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;box-shadow:0 8px 24px #000a;white-space:nowrap}
+.lb-row{display:flex;align-items:center;justify-content:space-between;background:#171f30;border:1px solid #26324a;border-radius:11px;padding:10px 14px;font-size:13px}
+.lb-row input{background:#0e131e;border:1px solid #2b3854;border-radius:8px;padding:6px 10px;color:#fff;font-weight:700;width:160px}
+
+/* branching rebirth skill tree */
+.rb-box{max-width:940px;background:#0e121d;border-color:#35295c}
+.rb-sub{font-size:13px;color:#cbd5e1}
+.rb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17122b;border:1px solid #4c2d8a;border-radius:14px;padding:10px 14px;flex-wrap:wrap}
+.rb-pts{font-size:14px;font-weight:800;color:#fde047}
+.rb-act{border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;background:#22c55e;color:#07140b}
+.rb-act.sec{background:#2c2247;color:#ede9fe;border:1px solid #593ea1}
+.rb-act:disabled{opacity:.45;cursor:not-allowed}
+
+.rb-stage{display:grid;grid-template-columns:1fr 270px;gap:14px;align-items:stretch}
+.rb-map-wrap{position:relative;background:#090d16;border:1px solid #222c44;border-radius:16px;overflow:hidden;min-height:460px}
+.rb-map-canvas{position:relative;width:100%;height:460px}
+.rb-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.rb-branch-lbl{position:absolute;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;background:#0d1320cc;border:1px solid #232f49;padding:3px 9px;border-radius:999px;z-index:2;pointer-events:none}
+
+.rb-node{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:999px;border:2px solid #334155;background:#121826;color:#f8fafc;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;transition:transform .12s,border-color .15s,box-shadow .15s}
+.rb-node:hover{transform:translate(-50%,-50%) scale(1.08)}
+.rb-node.avail{border-color:#eab308;box-shadow:0 0 12px #eab30844}
+.rb-node.owned{border-color:#c084fc;background:#23163d;box-shadow:0 0 14px #a855f766}
+.rb-node.locked{opacity:.55}
+.rb-node.selected{outline:2px solid #38bdf8;outline-offset:2px}
+
+.rb-insp{background:#131a29;border:1px solid #24314a;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rb-insp-top{display:flex;align-items:center;gap:10px}
+.rb-insp-ico{width:44px;height:44px;border-radius:12px;background:#1d273d;border:1px solid #314266;display:flex;align-items:center;justify-content:center;font-size:22px}
+.rb-insp b{font-size:15px;display:block}
+.rb-insp small{font-size:11px;color:#a5b4fc;font-weight:700}
+.rb-insp p{font-size:13px;color:#cbd5e1;line-height:1.45}
+.rb-cost{font-size:12px;font-weight:800;color:#fde047}
+.rb-unlock{margin-top:auto;background:#a855f7;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;cursor:pointer}
+.rb-unlock:disabled{background:#273044;color:#64748b;cursor:not-allowed}
+
+/* whiteout rebirth flash */
+.whiteout{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:120;transition:opacity 3.2s ease-in}
+.whiteout.on{opacity:1;pointer-events:auto}
+.whiteout.out{opacity:0;transition:opacity .7s ease-out}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b2436;border:1px solid #38bdf8;color:#f8fafc;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:130}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(max-width:860px){
   .stocks{grid-template-columns:repeat(2,1fr)}
+  .stock-row{grid-template-columns:repeat(2,1fr)}
+  .page-btn{grid-column:1/-1;flex-direction:row;padding:8px}
   .stat-card strong{font-size:18px}
-  .rb-tree{grid-template-columns:1fr}
+  .rb-stage{grid-template-columns:1fr}
+  .rb-map-canvas{height:410px}
+  .rb-map-wrap{min-height:410px}
+}
+@media(max-width:540px){
+  .hire-grid{grid-template-columns:1fr}
+  .canvas-box{height:270px}
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="top">
-    <div class="stat-card"><small>Cash</small><strong id="wallet">$150.00</strong></div>
-    <div class="bon-card"><small>Bonuses</small><strong id="bonMain">Luck 0 | x1.00</strong><span id="bonSub">Best: $150.00</span></div>
-    <button class="shopbtn" id="shopBtn"><span>🛒</span><span>Shop</span></button>
-    <button class="iconbtn dot" id="dailyBtn" title="Daily Login Reward" aria-label="Daily reward">📅</button>
-    <button class="iconbtn" id="mileBtn" title="Achievements" aria-label="Achievements">🎖️</button>
-    <button class="iconbtn" id="musBtn" title="Music on/off" aria-label="Toggle music">🎵</button>
-    <button class="iconbtn" id="lbBtn" title="Leaderboard" aria-label="Leaderboard">🏆</button>
-    <button class="iconbtn" id="treeBtn" title="Rebirth Upgrade Tree" aria-label="Rebirth Upgrade Tree">🌳</button>
-    <button class="rebirth" id="rebirthBtn" title="Needs $250,000 cash"><span>🔁 Rebirth</span><small>$250,000</small></button>
-    <button class="slot" id="slot" aria-label="Hire a worker"></button>
-  </div>
-
-  <div class="hotbar">
-    <div class="left"><span id="hotTxt">⭐ <b>Hot stock: MCDN</b> <span class="muted">McDonuts Corp. · much more likely to rise</span></span></div>
-    <div class="cd" id="hotCd">Moves in 1:58</div>
-  </div>
-
-  <div class="stock-row">
-    <div class="stocks" id="stocks"></div>
-    <div class="pnav">
-      <button type="button" id="prevStocks" title="Previous stocks">▲</button>
-      <span id="pageNum">1/3</span>
-      <button type="button" id="nextStocks" title="Next stocks">▼</button>
+  <div class="topbar">
+    <div class="stat-card">
+      <small>Cash</small>
+      <strong id="cashLbl">$141.00</strong>
     </div>
+    <div class="stat-card">
+      <small>Bonuses</small>
+      <strong id="bonusLbl">Luck 0 | x1.00</strong>
+    </div>
+    <button class="shop-btn" id="shopBtn">🛒 Shop</button>
+    <button class="icon-btn" id="dailyBtn" title="Daily Rewards" aria-label="Daily Rewards">📅</button>
+    <button class="icon-btn" id="mileBtn" title="Achievements" aria-label="Achievements">🎖️</button>
+    <button class="icon-btn active" id="musBtn" title="Toggle Music" aria-label="Toggle Music">🎵</button>
+    <button class="icon-btn" id="lbBtn" title="Leaderboard" aria-label="Leaderboard">🏆</button>
+    <button class="icon-btn" id="treeBtn" title="Rebirth Skill Tree" aria-label="Rebirth Skill Tree">🌳</button>
+    <button class="rebirth-btn" id="rebirthBtn" disabled>
+      <span>🔁 Rebirth</span>
+      <small>$250,000</small>
+    </button>
+    <button class="slot" id="slot" aria-label="Hire Worker">
+      <span class="plus">+</span>
+      <span>Hire</span>
+    </button>
   </div>
 
-  <div class="chart-wrap">
+  <div class="buffs" id="buffs"></div>
+
+  <div class="hot-bar">
+    <div class="hot-left">
+      <span>⭐</span>
+      <span id="hotTxt">Hot stock: <strong>MCDN McDonuts Corp.</strong> · much more likely to rise</span>
+    </div>
+    <span class="hot-timer" id="hotTimer">Moves in 1:58</span>
+  </div>
+
+  <div class="stock-row" id="stockRow"></div>
+
+  <div class="chart-panel">
     <div class="chart-head">
-      <div class="pair">
-        <div class="pair-top">
-          <h2 id="cname">MCDN ⭐</h2>
-          <span class="dash-pill" id="crisk">Safe</span>
-        </div>
-        <span class="subline" id="csub">McDonuts Corp. · NASDAQ</span>
+      <div class="chart-title">
+        <h2 id="activeTitle">MCDN ⭐</h2>
+        <span id="activeSub">McDonuts Corp. · NASDAQ</span>
       </div>
-      <div class="live">
-        <div class="m-switch" role="group" aria-label="Chart mode">
-          <button type="button" id="mLine" class="on">Line</button>
-          <button type="button" id="mCandle">Candles</button>
+      <div class="chart-meta">
+        <span class="live-px" id="livePx"></span>
+        <div class="mode-switch">
+          <button type="button" class="on" id="lineModeBtn">Line</button>
+          <button type="button" id="candleModeBtn">Candles</button>
         </div>
-        <div class="pnl flat" id="pnl">$0.00</div>
       </div>
     </div>
-    <canvas id="c"></canvas>
+    <div class="canvas-box">
+      <canvas id="chartCanvas"></canvas>
+      <div class="entry-tag" id="entryTag">ENTRY</div>
+    </div>
   </div>
 
-  <div class="controls">
-    <div class="status" id="status">Pick an amount to invest, then press Start. The rest of your cash stays safe.</div>
-    <div class="right-ctl">
-      <div class="betbox">
-        <label for="amt">Invest $</label>
-        <input class="amt" id="amt" type="number" min="1" step="1" value="75">
-        <button class="chip" data-f="0.25">25%</button>
-        <button class="chip" data-f="0.5">50%</button>
-        <button class="chip" data-f="1">All</button>
+  <div class="status-line" id="msgLbl">Pick an amount to invest, then press Start. The rest of your cash stays safe.</div>
+
+  <div class="controls-row">
+    <div class="invest-group">
+      <label for="amt">Invest $</label>
+      <input id="amt" type="number" min="1" step="1" value="71">
+      <button type="button" class="chip" data-f="0.25">25%</button>
+      <button type="button" class="chip" data-f="0.5">50%</button>
+      <button type="button" class="chip" data-f="1">All</button>
+    </div>
+    <div class="action-group">
+      <button type="button" class="btn-start" id="startBtn">Start</button>
+      <button type="button" class="btn-cash" id="cashBtn" disabled>Cash Out</button>
+    </div>
+  </div>
+
+  <div class="history-strip" id="histStrip"></div>
+</div>
+
+<!-- Shop Drawer -->
+<div class="drawer-backdrop" id="shopBackdrop">
+  <div class="drawer">
+    <div class="drawer-top">
+      <h3>🛒 Trading Shop</h3>
+      <button type="button" class="x-btn" id="closeShop">Close</button>
+    </div>
+    <div class="shopkeeper">
+      <div class="shopkeeper-av" id="shopkeeperAv">🧔‍♂️</div>
+      <div>
+        <b>Gus · Floor Merchant</b>
+        <small id="shopkeeperSay">"Need a lucky clover, a profit amp, or a slower tape?"</small>
       </div>
-      <button class="go start" id="go">Start</button>
-      <button class="go cash-idle" id="cashBtn" disabled>Cash Out</button>
+    </div>
+    <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<!-- Hire Modal -->
+<div class="overlay" id="hireOv">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🧑‍💼 Hire Passive Worker</h3>
+      <button type="button" class="x-btn" id="closeHire">Close</button>
+    </div>
+    <p style="font-size:12px;color:#94a3b8">Workers earn steady cash per second and carry across runs until you Rebirth.</p>
+    <div class="hire-grid" id="hireGrid"></div>
+  </div>
+</div>
+
+<!-- Achievements Modal -->
+<div class="overlay" id="mileOv">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🎖️ Achievements</h3>
+      <button type="button" class="x-btn" id="closeMile">Close</button>
+    </div>
+    <div id="mileList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- Daily Modal -->
+<div class="overlay" id="dailyOv">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📅 Daily Check-In</h3>
+      <button type="button" class="x-btn" id="closeDaily">Close</button>
+    </div>
+    <p id="dailyInfo" style="font-size:13px;color:#cbd5e1"></p>
+    <button type="button" class="rb-act" id="claimDailyBtn">Claim Daily Bonus</button>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div class="overlay" id="lbOv">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🏆 Top Traders</h3>
+      <button type="button" class="x-btn" id="closeLb">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input id="traderName" placeholder="Your trader name" style="background:#0e131e;border:1px solid #2b3854;border-radius:8px;padding:7px 10px;color:#fff;font-weight:700;flex:1">
+      <button type="button" class="rb-act" id="saveScoreBtn">Save Best</button>
+    </div>
+    <div id="lbList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- Branching Rebirth Skill Tree Modal -->
+<div class="overlay" id="rbOv">
+  <div class="modal-box rb-box">
+    <div class="modal-head">
+      <h3>🌳 Rebirth Skill Tree</h3>
+      <button type="button" class="x-btn" id="rbContinueBtn">Continue Trading</button>
+    </div>
+    <p class="rb-sub" id="rbHint">Spend Rebirth Points along connected branches to shape your next runs.</p>
+    <div class="rb-top">
+      <span class="rb-pts" id="rbPtsLbl">Rebirth Points: 0 RP</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="rb-act" id="rbGrantBtn" title="Grant bonus RP to explore more tree branches">+3 Bonus RP</button>
+        <button type="button" class="rb-act sec" id="rbRefundBtn">Refund RP</button>
+      </div>
+    </div>
+    <div class="rb-stage" id="rbTree">
+      <div class="rb-map-wrap">
+        <div class="rb-map-canvas" id="rbMap">
+          <svg class="rb-lines" id="rbLines" viewBox="0 0 600 460" preserveAspectRatio="none"></svg>
+          <span class="rb-branch-lbl" style="left:16px;top:14px">Fortune</span>
+          <span class="rb-branch-lbl" style="left:50%;top:14px;transform:translateX(-50%)">Momentum</span>
+          <span class="rb-branch-lbl" style="right:16px;top:14px">Precision</span>
+        </div>
+      </div>
+      <div class="rb-insp">
+        <div class="rb-insp-top">
+          <div class="rb-insp-ico" id="rbInspIco">🌱</div>
+          <div>
+            <b id="rbInspTitle">Market Awakening</b>
+            <small id="rbInspBranch">Core Branch</small>
+          </div>
+        </div>
+        <p id="rbInspDesc">Start every run with +$150 cash.</p>
+        <div class="rb-cost" id="rbInspCost">Cost: 1 RP</div>
+        <button type="button" class="rb-unlock" id="rbUnlockBtn">Unlock (1 RP)</button>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="whiteout" id="whiteout"></div>
-
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer">
-  <div class="dhead"><h3>Upgrade Shop</h3><button class="xbtn" id="closeShop">✕</button></div>
-  <div id="shopItems"></div>
-  <button class="rst" id="resetBtn">Restart Run</button>
-</aside>
-
-<div class="overlay" id="confirmOv">
-  <div class="confirm">
-    <p>Restart your current run?</p>
-    <small>You will reset your cash, upgrades, and worker. Rebirth tree upgrades are kept.</small>
-    <div class="cbtns"><button id="yes">Yes</button><button id="no">No</button></div>
-  </div>
-</div>
-
-<div class="overlay rb" id="rbOv">
-  <h2>REBIRTH</h2>
-  <p id="rbHint"></p>
-  <div class="rb-top">
-    <span class="rb-pts" id="rbPtsLbl">Rebirth Points: 0 RP</span>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="rb-act sec" id="rbRefundBtn" title="Refund all spent Rebirth Points">Refund RP</button>
-      <button class="rb-act" id="rbContinueBtn">Continue Trading</button>
-    </div>
-  </div>
-  <div class="rb-tree" id="rbTree"></div>
-</div>
-
-<div class="overlay" id="hireOv">
-  <div class="hirebox">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3>Hire a Passive Worker</h3>
-      <button class="xbtn" id="closeHire">✕</button>
-    </div>
-    <p class="sub">Workers pay steady cash every second while you trade. Only one worker at a time.</p>
-    <div class="hgrid" id="hgrid"></div>
-  </div>
-</div>
-
-<div class="overlay" id="lbOv">
-  <div class="hirebox">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3>🏆 Leaderboard</h3>
-      <button class="xbtn" id="closeLb">✕</button>
-    </div>
-    <p class="sub">Ranked by Rebirths first, then Best Cash on this browser.</p>
-    <div class="lb-in">
-      <input id="lbName" type="text" maxlength="18" placeholder="Enter your trader name">
-      <button id="lbSave">Save Score</button>
-    </div>
-    <div id="lbList"></div>
-  </div>
-</div>
-
-<div class="overlay" id="mileOv">
-  <div class="hirebox">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3>🎖️ Achievements</h3>
-      <button class="xbtn" id="closeMile">✕</button>
-    </div>
-    <p class="sub" id="mileSub">Complete milestones to earn bonus cash.</p>
-    <div id="mileList"></div>
-  </div>
-</div>
-
-<div class="overlay" id="dailyOv">
-  <div class="hirebox">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3>📅 Daily Login Bonus</h3>
-      <button class="xbtn" id="closeDaily">✕</button>
-    </div>
-    <p class="sub" id="dailySub">Claim a daily cash boost once every 24 hours.</p>
-    <div id="dailyBody"></div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-const fmt=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-// Safe storage wrapper so sandboxed previews never throw SecurityError
-const MEM=new Map();
-function safeGet(k){try{return localStorage.getItem(k)}catch(e){return MEM.get(k)??null}}
-function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){MEM.set(k,v)}}
+function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 let toastTimer=null;
 function showToast(msg){
-  const t=$('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+  const el=$('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
 }
 
-/* ---------- stocks & weighted hot stock odds ---------- */
+function fmt(n){
+  return '$'+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+/* ---------- audio (web audio synth, no external files) ---------- */
+let audioCtx=null, musicOn=true, musicTimer=null;
+function ac(){
+  if(!audioCtx){
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx)audioCtx=new Ctx();
+  }
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function tone(freq,delay=0,dur=0.14,type='sine',vol=0.04,slideTo=null){
+  const ctx=ac();
+  if(!ctx)return;
+  const now=ctx.currentTime+delay;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,now);
+  if(slideTo)osc.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo),now+dur);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.linearRampToValueAtTime(vol,now+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now+dur+0.02);
+}
+function ching(){tone(880,0,0.11,'triangle',0.045);tone(1318.5,0.06,0.18,'sine',0.04)}
+function bell(win){
+  if(win){tone(659.25,0,0.15,'triangle',0.045);tone(880,0.08,0.24,'sine',0.045)}
+  else{tone(260,0,0.18,'sawtooth',0.025,165)}
+}
+const CHORDS=[[261.63,329.63,392.0],[220.0,261.63,329.63],[174.61,220.0,349.23],[196.0,246.94,392.0]];
+let chordIdx=0;
+function startMusic(){
+  clearInterval(musicTimer);
+  musicTimer=setInterval(()=>{
+    if(!musicOn||!audioCtx||audioCtx.state!=='running')return;
+    const ch=CHORDS[chordIdx%CHORDS.length];
+    chordIdx++;
+    ch.forEach((f,i)=>tone(f,i*0.18,0.75,'sine',0.012));
+  },1900);
+}
+startMusic();
+
+/* ---------- stocks & weighted hot rotation ---------- */
 const STOCKS=[
-  {sym:'MCDN',name:'McDonuts Corp.',risk:'Safe',color:'#4ade80',vol:.011,crash:.003,jump:.04,jmp:.025,clamp:.055,hotWeight:36},
-  {sym:'STBX',name:'Starbux Coffee',risk:'Low',color:'#4ade80',vol:.016,crash:.005,jump:.06,jmp:.04,clamp:.08,hotWeight:28},
-  {sym:'PNPL',name:'Pineapple Inc.',risk:'Low',color:'#4ade80',vol:.019,crash:.007,jump:.07,jmp:.05,clamp:.095,hotWeight:21},
-  {sym:'NIKY',name:'Nikey Sports',risk:'Medium',color:'#facc15',vol:.025,crash:.011,jump:.09,jmp:.07,clamp:.125,hotWeight:10.5},
-  {sym:'GOGL',name:'Gogle Group',risk:'Medium',color:'#facc15',vol:.028,crash:.013,jump:.10,jmp:.08,clamp:.14,hotWeight:3.2},
-  {sym:'TSLR',name:'Tesler Motors',risk:'High',color:'#fb923c',vol:.038,crash:.020,jump:.14,jmp:.12,clamp:.19,hotWeight:0.85},
-  {sym:'NVDA',name:'Nvidio Chips',risk:'High',color:'#fb923c',vol:.042,crash:.022,jump:.15,jmp:.13,clamp:.21,hotWeight:0.25},
-  {sym:'DOGE',name:'Dogecoin X',risk:'Extreme',color:'#f87171',vol:.058,crash:.034,jump:.22,jmp:.20,clamp:.30,hotWeight:0.08},
-  {sym:'MEME',name:'RocketMoon',risk:'Extreme',color:'#f87171',vol:.068,crash:.042,jump:.26,jmp:.25,clamp:.36,hotWeight:0.02}
+  {sym:'MCDN',name:'McDonuts Corp.',ex:'NASDAQ',ico:'🍩',risk:'Safe',rClass:'risk-safe',base:71.0,vol:0.012,crash:0.004,jump:0.03,jmp:0.025,clamp:0.07,hotW:28},
+  {sym:'STBX',name:'Starbux Coffee',ex:'NASDAQ',ico:'☕',risk:'Low',rClass:'risk-low',base:54.2,vol:0.016,crash:0.006,jump:0.04,jmp:0.035,clamp:0.09,hotW:24},
+  {sym:'PNPL',name:'Pineapple Inc.',ex:'NASDAQ',ico:'🍍',risk:'Low',rClass:'risk-low',base:118.4,vol:0.017,crash:0.007,jump:0.045,jmp:0.04,clamp:0.095,hotW:22},
+  {sym:'NIKY',name:'Nikey Sports',ex:'NYSE',ico:'👟',risk:'Medium',rClass:'risk-med',base:89.5,vol:0.021,crash:0.010,jump:0.06,jmp:0.055,clamp:0.12,hotW:14},
+  {sym:'AMZNX',name:'RiverCloud Labs',ex:'NASDAQ',ico:'📦',risk:'Medium',rClass:'risk-med',base:142.0,vol:0.022,crash:0.011,jump:0.065,jmp:0.06,clamp:0.13,hotW:10},
+  {sym:'TSLAQ',name:'VoltDrive Motors',ex:'NASDAQ',ico:'⚡',risk:'High',rClass:'risk-high',base:205.0,vol:0.031,crash:0.016,jump:0.09,jmp:0.09,clamp:0.18,hotW:3.2},
+  {sym:'MEME',name:'RocketMoon Corp.',ex:'OTC',ico:'🚀',risk:'High',rClass:'risk-high',base:19.8,vol:0.036,crash:0.019,jump:0.11,jmp:0.11,clamp:0.22,hotW:2.3},
+  {sym:'DOGEZ',name:'ShibaPulse Token',ex:'CRYPTO',ico:'🐕',risk:'Extreme',rClass:'risk-ext',base:4.65,vol:0.048,crash:0.026,jump:0.14,jmp:0.15,clamp:0.28,hotW:0.8},
+  {sym:'VOID',name:'ZeroGravity Bio',ex:'OTC',ico:'🧪',risk:'Extreme',rClass:'risk-ext',base:12.4,vol:0.052,crash:0.028,jump:0.15,jmp:0.16,clamp:0.30,hotW:0.7},
+  {sym:'SOLAR',name:'SunFlare Fusion',ex:'NYSE',ico:'☀️',risk:'Medium',rClass:'risk-med',base:63.75,vol:0.020,crash:0.009,jump:0.055,jmp:0.05,clamp:0.11,hotW:12},
+  {sym:'CRYO',name:'DeepFreeze Tech',ex:'NASDAQ',ico:'❄️',risk:'Low',rClass:'risk-low',base:47.1,vol:0.015,crash:0.006,jump:0.04,jmp:0.035,clamp:0.085,hotW:20},
+  {sym:'HYPER',name:'WarpSpeed AI',ex:'NASDAQ',ico:'🛸',risk:'High',rClass:'risk-high',base:176.3,vol:0.033,crash:0.017,jump:0.095,jmp:0.095,clamp:0.19,hotW:2.5}
 ];
-const HARDER=st=>st.risk==='High'||st.risk==='Extreme';
 
-function stockIconSvg(kind,color){
-  if(kind==='MCDN')return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#d97706"/><circle cx="12" cy="12" r="3" fill="#fde68a"/></svg>`;
-  if(kind==='STBX')return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="6" y="8" width="11" height="9" rx="2" fill="#94a3b8"/><path d="M17 10h2a2 2 0 0 1 0 4h-2" stroke="#94a3b8" stroke-width="2"/></svg>`;
-  if(kind==='PNPL')return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="14" rx="5.5" ry="6.5" fill="#eab308"/><path d="M12 7.5V4M9.5 7.5L7.5 5M14.5 7.5l2-2.5" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/></svg>`;
-  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 15l15-6-3 7-12-1z" fill="#cbd5e1"/></svg>`;
-}
-
-let hotIdx=0, hotLeft=118;
 function pickHotIndex(excludeIdx=-1){
-  const pool=STOCKS.map((st,i)=>({i,w:i===excludeIdx?0:(st.hotWeight||1)}));
+  const pool=STOCKS.map((s,i)=>({i,w:(i===excludeIdx?0:s.hotW)}));
   const total=pool.reduce((a,b)=>a+b.w,0);
   let r=Math.random()*total;
   for(const item of pool){
@@ -389,676 +487,887 @@ function pickHotIndex(excludeIdx=-1){
   return 0;
 }
 
-/* ---------- persistent stats & achievements ---------- */
-let BEST=150;
-try{const b=parseFloat(safeGet('tapout-best'));if(b>150)BEST=b}catch(e){}
+let hotIdx=pickHotIndex(-1);
+let hotSecLeft=120;
+let stockPage=0;
+let sel=0;
+let chartMode='line';
+
+/* ---------- persistent stats, milestones, daily, leaderboard ---------- */
+const DOWN=[62,59,56,53,50,47,44,41,38,35,32];
+let BEST=141;
+try{const b=parseFloat(safeGet('tapout-best'));if(!isNaN(b)&&b>BEST)BEST=b}catch(e){}
 function saveBest(){safeSet('tapout-best',String(BEST))}
 
-let STATS={cashOuts:0,wins:0,hotWins:0,hires:0,maxLuck:0,extremeHotSeen:false,claimedMiles:[]};
-try{
-  const st=JSON.parse(safeGet('tapout-stats'));
-  if(st&&typeof st==='object')STATS=Object.assign(STATS,st);
-}catch(e){}
+let STATS={cashOuts:0,wins:0,hires:0,hotWins:0,maxLuck:0,extremeHotSeen:false};
+try{const st=JSON.parse(safeGet('tapout-stats'));if(st&&typeof st==='object')Object.assign(STATS,st)}catch(e){}
 function saveStats(){safeSet('tapout-stats',JSON.stringify(STATS))}
 
+let CLAIMED={};
+try{const cl=JSON.parse(safeGet('tapout-claimed'));if(cl&&typeof cl==='object')CLAIMED=cl}catch(e){}
+function saveClaimed(){safeSet('tapout-claimed',JSON.stringify(CLAIMED))}
+
 const MILESTONES=[
-  {id:'first_cash',icon:'💵',name:'First Exit',desc:'Cash out of a run for the first time',reward:25,check:()=>STATS.cashOuts>=1},
-  {id:'five_wins',icon:'📈',name:'Green Streak',desc:'Finish 5 winning cash-outs',reward:60,check:()=>STATS.wins>=5},
-  {id:'first_hire',icon:'🧑‍💼',name:'Team Builder',desc:'Hire your first passive worker',reward:50,check:()=>STATS.hires>=1},
-  {id:'bank_1k',icon:'🏦',name:'Four Figures',desc:'Reach $1,000.00 in cash or best cash',reward:100,check:()=>Math.max(S.wallet,BEST)>=1000},
-  {id:'bank_10k',icon:'💎',name:'Market Regular',desc:'Reach $10,000.00 in cash or best cash',reward:250,check:()=>Math.max(S.wallet,BEST)>=10000},
-  {id:'first_rb',icon:'🔁',name:'Cycle Breaker',desc:'Complete your first Rebirth',reward:500,check:()=>RB>=1},
-  {id:'extreme_hot',icon:'🔥',name:'Extreme Heat',desc:'See an Extreme-risk stock become the Hot Stock',reward:150,check:()=>!!STATS.extremeHotSeen},
-  {id:'ten_cashouts',icon:'🏃',name:'Quick Reflexes',desc:'Cash out of 10 runs total',reward:80,check:()=>STATS.cashOuts>=10},
-  {id:'twenty_wins',icon:'🚀',name:'Consistent Trader',desc:'Finish 20 winning cash-outs',reward:180,check:()=>STATS.wins>=20},
-  {id:'hot_profit',icon:'⭐',name:'Hot Hand',desc:'Finish a winning cash-out on the Hot Stock',reward:110,check:()=>STATS.hotWins>=1},
-  {id:'five_hot_wins',icon:'🌟',name:'Trend Chaser',desc:'Finish 5 winning cash-outs on the Hot Stock',reward:240,check:()=>STATS.hotWins>=5},
-  {id:'three_hires',icon:'🏢',name:'Desk Manager',desc:'Hire 3 passive workers across your runs',reward:140,check:()=>STATS.hires>=3},
-  {id:'max_luck',icon:'🍀',name:'Four-Leaf Vault',desc:'Reach Luck level 10 (including Rebirth tree)',reward:220,check:()=>Math.max(STATS.maxLuck||0,LK())>=10},
-  {id:'bank_50k',icon:'🏛️',name:'High Roller',desc:'Reach $50,000.00 in cash or best cash',reward:750,check:()=>Math.max(S.wallet,BEST)>=50000},
-  {id:'bank_250k',icon:'👑',name:'Rebirth Ready',desc:'Reach $250,000.00 in cash or best cash',reward:2000,check:()=>Math.max(S.wallet,BEST)>=250000},
-  {id:'three_rb',icon:'🌀',name:'Time Weaver',desc:'Complete 3 Rebirths',reward:1500,check:()=>RB>=3}
+  {id:'first_cash',icon:'💵',name:'First Exit',desc:'Cash out of a run for the first time',reward:15,check:()=>STATS.cashOuts>=1},
+  {id:'five_wins',icon:'📈',name:'Green Streak',desc:'Finish 5 winning cash-outs',reward:35,check:()=>STATS.wins>=5},
+  {id:'first_hire',icon:'🧑‍💼',name:'Team Builder',desc:'Hire your first passive worker',reward:25,check:()=>STATS.hires>=1},
+  {id:'bank_1k',icon:'🏦',name:'Four Figures',desc:'Reach $1,000.00 in cash or peak cash',reward:50,check:()=>Math.max(S.wallet,BEST)>=1000},
+  {id:'bank_10k',icon:'💎',name:'Market Regular',desc:'Reach $10,000.00 in cash or peak cash',reward:90,check:()=>Math.max(S.wallet,BEST)>=10000},
+  {id:'first_rb',icon:'🔁',name:'Cycle Breaker',desc:'Complete your first Rebirth',reward:150,check:()=>RB>=1},
+  {id:'extreme_hot',icon:'🔥',name:'Extreme Heat',desc:'Witness an Extreme-risk stock become the hot stock',reward:65,check:()=>!!STATS.extremeHotSeen},
+  {id:'ten_cashouts',icon:'🏃',name:'Quick Reflexes',desc:'Cash out of 10 runs total',reward:45,check:()=>STATS.cashOuts>=10},
+  {id:'twenty_wins',icon:'🚀',name:'Consistent Trader',desc:'Finish 20 winning cash-outs',reward:80,check:()=>STATS.wins>=20},
+  {id:'hot_profit',icon:'⭐',name:'Hot Hand',desc:'Finish a winning cash-out while trading the hot stock',reward:55,check:()=>STATS.hotWins>=1},
+  {id:'five_hot_wins',icon:'🌟',name:'Trend Chaser',desc:'Finish 5 winning cash-outs while trading the hot stock',reward:110,check:()=>STATS.hotWins>=5},
+  {id:'three_hires',icon:'🏢',name:'Desk Manager',desc:'Hire 3 passive workers across your runs',reward:70,check:()=>STATS.hires>=3},
+  {id:'max_luck',icon:'🍀',name:'Four-Leaf Vault',desc:'Reach Luck level 10 (including Rebirth bonuses)',reward:100,check:()=>Math.max(STATS.maxLuck||0,LK())>=10},
+  {id:'bank_50k',icon:'🏛️',name:'High Roller',desc:'Reach $50,000.00 in cash or peak cash',reward:180,check:()=>Math.max(S.wallet,BEST)>=50000},
+  {id:'bank_250k',icon:'👑',name:'Rebirth Ready',desc:'Reach $250,000.00 in cash or peak cash',reward:350,check:()=>Math.max(S.wallet,BEST)>=250000},
+  {id:'three_rb',icon:'🌀',name:'Time Weaver',desc:'Complete 3 Rebirths',reward:300,check:()=>RB>=3}
 ];
 
 function checkMilestones(){
-  let unlockedNow=0;
-  for(const m of MILESTONES){
-    if(!STATS.claimedMiles.includes(m.id)&&m.check()){
-      STATS.claimedMiles.push(m.id);
+  let newlyUnlocked=0;
+  MILESTONES.forEach(m=>{
+    if(!CLAIMED[m.id]&&m.check()){
+      CLAIMED[m.id]=true;
       S.wallet=+(S.wallet+m.reward).toFixed(2);
       if(S.wallet>BEST){BEST=S.wallet;saveBest()}
-      unlockedNow++;
-      showToast(`🎖️ ${m.name} (+${fmt(m.reward)})`);
+      newlyUnlocked++;
+      showToast(`${m.icon} Achievement: ${m.name} (+${fmt(m.reward)})`);
     }
-  }
-  if(unlockedNow>0)saveStats();
+  });
+  if(newlyUnlocked>0){saveClaimed();bell(true)}
 }
 
-/* ---------- rebirth upgrade tree ---------- */
-const REBIRTH_COST=250000;
-const TREE_NODES=[
-  {id:'cash',icon:'💰',name:'Starting Cash',desc:'Start every run with +$150 per rank',max:5,cost:lv=>lv+1},
-  {id:'speed',icon:'⚡',name:'Worker Speed',desc:'Workers pay +25% faster per rank',max:5,cost:lv=>lv+1},
-  {id:'luck',icon:'🍀',name:'Luck Mastery',desc:'Gain +1 base Luck per rank (up to Lv. 10)',max:5,cost:lv=>lv+1}
+/* ---------- trading state, hot stock timer, workers & shop ---------- */
+const WORKERS=[
+  {name:' Intern',ico:'🧑‍💻',rate:0.45,cost:75},
+  {name:' Analyst',ico:'📊',rate:1.35,cost:240},
+  {name:' Broker',ico:'🤵',rate:4.20,cost:780},
+  {name:' Quant',ico:'🤖',rate:12.50,cost:2400}
 ];
 
-let RB=0, RP=0, RBpending=false, RBbusy=false, RBTREE={cash:0,speed:0,luck:0};
-try{
-  const d=JSON.parse(safeGet('tapout-rebirth'));
-  if(d){
-    RB=d.n||0;
-    RP=typeof d.rp==='number'?d.rp:Math.max(0,(d.n||0)-Object.values(d.tree||{}).reduce((a,b)=>a+(+b||0),0));
-    RBpending=!!d.pending;
-    if(d.tree&&typeof d.tree==='object')Object.assign(RBTREE,d.tree);
+const SHOP_ITEMS=[
+  {
+    name:'🍀 Lucky Clover',
+    desc:'+1 Luck on this run (up to Lv.10 total)',
+    cost:()=>65+S.luck*35,
+    can:()=>LK()<10,
+    buy:()=>{
+      S.luck=Math.min(10,S.luck+1);
+      STATS.maxLuck=Math.max(STATS.maxLuck||0,LK());
+      saveStats();
+    }
+  },
+  {
+    name:'📈 Profit Amp',
+    desc:'+15% extra profit on winning cash-outs',
+    cost:()=>110+Math.round(S.mult*400),
+    can:()=>S.mult<1.5,
+    buy:()=>{S.mult=+(S.mult+0.15).toFixed(2)}
+  },
+  {
+    name:'🐢 Slow Tape',
+    desc:'Slower chart ticks for easier timing',
+    cost:()=>95,
+    can:()=>!S.slow,
+    buy:()=>{
+      S.slow=true;
+      if(S.phase==='run'){clearInterval(timer);timer=setInterval(stepTick,tickMs())}
+    }
   }
-}catch(e){}
-function saveRb(){safeSet('tapout-rebirth',JSON.stringify({n:RB,rp:RP,pending:RBpending,tree:RBTREE}))}
+];
 
 let S={
-  wallet:150,worker:null,luck:0,mult:0,slow:false,
-  phase:'idle',stake:0,entryPrice:70.98,series:[],candles:[],curCandle:null,prevRet:0,svol:.015,peak:0,
+  wallet:141,worker:null,luck:0,mult:0,slow:false,
+  phase:'idle',stake:0,series:[],candles:[],peak:0,
   msg:'Pick an amount to invest, then press Start. The rest of your cash stays safe.'
 };
+let HIST=[];
+let timer=null;
 
-const LK=()=>Math.min(10,S.luck+(RBTREE.luck||0));
-const workerIntervalMs=()=>Math.max(350,Math.round(1000/Math.pow(1.25,RBTREE.speed||0)));
+function hotSym(){return STOCKS[hotIdx]?STOCKS[hotIdx].sym:STOCKS[0].sym}
 
-const SHOP=[
-  {id:'luck',name:'Luck +1',desc:'Better odds on every tick (max Lv.10).',cost:()=>120*(S.luck+1),can:()=>S.luck<10,buy:()=>{S.luck++;STATS.maxLuck=Math.max(STATS.maxLuck||0,LK());saveStats()}},
-  {id:'mult',name:'Payout Boost +15%',desc:'Adds +15% to profits when you cash out.',cost:()=>180+S.mult*140,can:()=>true,buy:()=>{S.mult++}},
-  {id:'slow',name:'Slow Motion Chart',desc:'Ticks run 35% slower for easier timing.',cost:()=>140,can:()=>!S.slow,buy:()=>{S.slow=true}}
-];
-
-const WORKERS=[
-  {name:'Maya',role:'Intern Analyst',rate:2.5,cost:120,tier:0},
-  {name:'Devon',role:'Quant Runner',rate:8.0,cost:450,tier:1},
-  {name:'Elena',role:'Floor Broker',rate:24.0,cost:1600,tier:2}
-];
-function avatar(tier,sz=34){
-  const cols=['#38bdf8','#f59e0b','#c084fc'];
-  const c=cols[tier%cols.length];
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 48 48" fill="none">
-    <circle cx="24" cy="24" r="22" fill="#131c2e" stroke="${c}" stroke-width="2.5"/>
-    <circle cx="24" cy="18" r="7" fill="${c}"/>
-    <path d="M11 39c2-7 8-10 13-10s11 3 13 10" fill="${c}"/>
-  </svg>`;
-}
-
-function renderRbTree(){
-  $('rbPtsLbl').textContent=`Rebirth Points: ${RP} RP  (Rebirths: ${RB})`;
-  const spent=TREE_NODES.reduce((sum,n)=>{const lv=RBTREE[n.id]||0;return sum+(lv*(lv+1))/2},0);
-  $('rbRefundBtn').disabled=spent<=0;
-  $('rbTree').innerHTML=TREE_NODES.map(n=>{
-    const lv=RBTREE[n.id]||0;
-    const maxed=lv>=n.max;
-    const c=maxed?0:n.cost(lv);
-    const can=!maxed&&RP>=c;
-    const pips=Array.from({length:n.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('');
-    return `<div class="rb-node ${lv>0?'unlocked':''}">
-      <div class="rnh"><b>${n.icon} ${n.name}</b><span>Lv.${lv}/${n.max}</span></div>
-      <small>${n.desc}</small>
-      <div class="rb-pips">${pips}</div>
-      <button data-node="${n.id}" ${can?'':'disabled'}>${maxed?'Maxed':`Upgrade (${c} RP)`}</button>
-    </div>`;
-  }).join('');
-  $('rbTree').querySelectorAll('button[data-node]').forEach(btn=>{
-    btn.onclick=()=>{
-      const id=btn.getAttribute('data-node');
-      const node=TREE_NODES.find(x=>x.id===id);
-      const lv=RBTREE[id]||0;
-      if(!node||lv>=node.max||RP<node.cost(lv))return;
-      RP-=node.cost(lv);
-      RBTREE[id]=lv+1;
-      if(id==='cash'){S.wallet=+(S.wallet+150).toFixed(2);if(S.wallet>BEST){BEST=S.wallet;saveBest()}}
-      if(id==='speed')restartWorkerLoop();
-      if(id==='luck'){STATS.maxLuck=Math.max(STATS.maxLuck||0,LK());saveStats()}
-      saveRb();renderRbTree();ui();
-    };
-  });
-}
-
-function refundRbTree(){
-  let refunded=0;
-  TREE_NODES.forEach(n=>{const lv=RBTREE[n.id]||0;refunded+=(lv*(lv+1))/2;RBTREE[n.id]=0});
-  if(refunded<=0)return;
-  RP+=refunded;
-  saveRb();restartWorkerLoop();renderRbTree();ui();
-}
-
-function openTreeModal(){
-  renderRbTree();
-  $('rbHint').textContent=RP>0?`You have ${RP} unspent Rebirth Point${RP>1?'s':''}!`:'Spend Rebirth Points on Starting Cash, Worker Speed, or Luck Mastery.';
-  $('rbOv').classList.add('open');
-}
-function closeTreeModal(){
-  RBpending=false;saveRb();$('rbOv').classList.remove('open');ui();
-}
-
-/* ---------- audio ---------- */
-let ctx=null, musicOn=false, musTimer=null;
-function ac(){
-  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ctx=new AC()}
-  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
-  return ctx;
-}
-function tone(freq,delay,dur,type,vol,endFreq){
-  const c=ac();if(!c)return;
-  const o=c.createOscillator(),g=c.createGain();
-  o.type=type||'sine';
-  o.frequency.setValueAtTime(freq,c.currentTime+delay);
-  if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),c.currentTime+delay+dur);
-  g.gain.setValueAtTime(0.0001,c.currentTime+delay);
-  g.gain.linearRampToValueAtTime(vol||0.04,c.currentTime+delay+0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+delay+dur);
-  o.connect(g);g.connect(c.destination);
-  o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur+0.02);
-}
-function ching(){tone(880,0,0.14,'triangle',0.04,1320)}
-function bell(win){if(win){tone(660,0,0.16,'sine',0.04);tone(990,0.08,0.22,'sine',0.04)}else{tone(240,0,0.22,'sawtooth',0.03,140)}}
-function toggleMusic(){
-  musicOn=!musicOn;
-  $('musBtn').classList.toggle('off',!musicOn);
-  clearInterval(musTimer);
-  if(musicOn){
-    ac();
-    const notes=[261.63,329.63,392.0,493.88,392.0,329.63];
-    let i=0;
-    musTimer=setInterval(()=>{if(musicOn)tone(notes[i++%notes.length],0,0.45,'sine',0.015)},650);
+function updateHotBanner(){
+  const st=STOCKS[hotIdx]||STOCKS[0];
+  if(st.risk==='Extreme'&&!STATS.extremeHotSeen){
+    STATS.extremeHotSeen=true;
+    saveStats();
+    checkMilestones();
   }
+  $('hotTxt').innerHTML=`Hot stock: <strong>${st.sym} ${st.name}</strong> · much more likely to rise`;
+  const mins=Math.floor(hotSecLeft/60);
+  const secs=String(hotSecLeft%60).padStart(2,'0');
+  $('hotTimer').textContent=`Moves in ${mins}:${secs}`;
 }
 
-/* ---------- simulation ---------- */
-let sel=0, page=0, chartMode='line', simTimer=null;
-const PAGE_SIZE=4;
-
-function hotStock(){return STOCKS[hotIdx]}
 function hotTick(){
-  hotLeft--;
-  if(hotLeft<=0){
-    hotLeft=120;
+  hotSecLeft--;
+  if(hotSecLeft<=0){
     hotIdx=pickHotIndex(hotIdx);
-    if(STOCKS[hotIdx].risk==='Extreme'){
-      STATS.extremeHotSeen=true;saveStats();checkMilestones();
-    }
+    hotSecLeft=120;
+    showToast(`⭐ Hot stock rotated to ${STOCKS[hotIdx].sym}!`);
   }
-  const st=hotStock();
-  const m=Math.floor(hotLeft/60),s=hotLeft%60;
-  $('hotTxt').innerHTML=`⭐ <b>Hot stock: ${st.sym}</b> <span class="muted">${st.name} · much more likely to rise</span>`;
-  $('hotCd').textContent=`Moves in ${m}:${String(s).padStart(2,'0')}`;
-  renderStocks();
-  updateChartHeader();
+  updateHotBanner();
 }
 
-function gauss(){
-  let u=0;while(!u)u=Math.random();
-  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());
+function renderStocks(){
+  const row=$('stockRow');
+  if(!row)return;
+  const pageSize=4;
+  const totalPages=Math.max(1,Math.ceil(STOCKS.length/pageSize));
+  stockPage=((stockPage%totalPages)+totalPages)%totalPages;
+  const start=stockPage*pageSize;
+  const slice=STOCKS.slice(start,start+pageSize);
+
+  row.innerHTML='';
+  slice.forEach((st,offset)=>{
+    const idx=start+offset;
+    const isHot=idx===hotIdx;
+    const isSel=idx===sel;
+    const card=document.createElement('button');
+    card.type='button';
+    card.className='stock-card'+(isSel?' active':'');
+    card.innerHTML=`
+      <div class="stock-top">
+        <span class="stock-ico">${st.ico}</span>
+        <span class="stock-sym">${st.sym}</span>
+        ${isHot?'<span class="stock-star">★</span>':''}
+      </div>
+      <div class="stock-name">${st.name}</div>
+      <div class="stock-risk ${st.rClass}">Risk: ${st.risk}</div>
+    `;
+    card.onclick=()=>{
+      if(S.phase==='run')return showToast('Cash out or finish the current run first');
+      sel=idx;
+      S.series=[];
+      S.candles=[];
+      ui();
+      drawChart();
+    };
+    row.appendChild(card);
+  });
+
+  const pBtn=document.createElement('button');
+  pBtn.type='button';
+  pBtn.className='page-btn';
+  pBtn.title='Cycle stocks';
+  pBtn.innerHTML=`<span>▲</span><span>${stockPage+1}/${totalPages}</span>`;
+  pBtn.onclick=()=>{
+    stockPage=(stockPage+1)%totalPages;
+    renderStocks();
+  };
+  row.appendChild(pBtn);
+}
+
+function renderActiveHeader(){
+  const st=STOCKS[sel]||STOCKS[0];
+  const isHot=sel===hotIdx;
+  $('activeTitle').innerHTML=`${st.sym} ${isHot?'⭐':''}`;
+  $('activeSub').textContent=`${st.name} · ${st.ex}`;
+  const lp=$('livePx');
+  if(S.series.length>0){
+    const cur=S.series[S.series.length-1];
+    const startVal=S.series[0];
+    const diffPct=((cur-startVal)/Math.max(0.01,startVal))*100;
+    lp.textContent=`${fmt(cur)} (${diffPct>=0?'+':''}${diffPct.toFixed(1)}%)`;
+    lp.className='live-px '+(diffPct>=0?'up':'dn');
+  }else{
+    lp.textContent=fmt(st.base);
+    lp.className='live-px';
+  }
+}
+
+function tickMs(){
+  const baseMs=S.slow?95:62;
+  return Math.max(30,Math.round(baseMs*treeSlowFactor()));
+}
+
+function stepTick(){
+  if(S.phase!=='run'||S.series.length===0)return;
+  const last=S.series[S.series.length-1];
+  const st=STOCKS[sel]||STOCKS[0];
+  const downChance=Math.max(8,Math.min(92,(DOWN[LK()]||50)-(sel===hotIdx?10:0)));
+  const goDown=Math.random()*100<downChance;
+  const mag=Math.abs((Math.random()-0.35)*st.vol*2.2)+(sel===hotIdx&&!goDown?treeHotBonus():0);
+  const clamped=Math.min(st.clamp,mag);
+  const next=Math.max(0.01,+(last*(goDown?(1-clamped):(1+clamped))).toFixed(2));
+
+  S.series.push(next);
+  if(S.series.length>90)S.series.shift();
+
+  const openPx=last;
+  const closePx=next;
+  const highPx=Math.max(openPx,closePx)*(1+Math.random()*0.008);
+  const lowPx=Math.max(0.01,Math.min(openPx,closePx)*(1-Math.random()*0.008));
+  S.candles.push({o:openPx,c:closePx,h:highPx,l:lowPx});
+  if(S.candles.length>45)S.candles.shift();
+
+  if(next>S.peak)S.peak=next;
+  ui();
+  drawChart();
 }
 
 function startRun(){
   ac();
   if(S.phase==='run'||S.wallet<1)return;
-  let a=parseFloat($('amt').value);
-  if(!(a>=1))a=Math.min(1,S.wallet);
-  a=Math.min(+a.toFixed(2),S.wallet);
-  S.stake=a;
-  S.wallet=+(S.wallet-a).toFixed(2);
-  S.series=[a];
-  S.candles=[{o:a,h:a,l:a,c:a}];
-  S.curCandle={o:a,h:a,l:a,c:a,ticks:0};
-  S.prevRet=0;
-  S.svol=STOCKS[sel].vol;
-  S.peak=a;
+  let amt=parseFloat($('amt').value);
+  if(!(amt>=1))amt=Math.min(1,S.wallet);
+  amt=Math.min(+amt.toFixed(2),S.wallet);
+
+  const st=STOCKS[sel]||STOCKS[0];
+  S.stake=amt;
+  S.wallet=+(S.wallet-amt).toFixed(2);
+  S.series=[amt];
+  S.candles=[{o:amt,c:amt,h:amt,l:amt}];
+  S.peak=amt;
   S.phase='run';
-  S.msg=`Invested ${fmt(a)} in ${STOCKS[sel].sym}. Tap Cash Out to lock in.`;
-  clearInterval(simTimer);
-  simTimer=setInterval(stepRun,S.slow?95:62);
+  S.msg=`Trading ${st.sym} with ${fmt(amt)}. Tap Cash Out whenever you're ready!`;
+
+  clearInterval(timer);
+  timer=setInterval(stepTick,tickMs());
   ui();
-}
-
-function stepRun(){
-  if(S.phase!=='run')return;
-  const st=STOCKS[sel];
-  const last=S.series[S.series.length-1];
-  const hotBoost=(st.sym===hotStock().sym)?0.008:0;
-  const luckAdj=LK()*0.012;
-  const riskPenalty=HARDER(st)?0.015:0;
-  let ret=(0.2*S.prevRet)+(S.svol*gauss())+hotBoost+luckAdj-riskPenalty;
-  if(Math.random()<st.jump)ret+=(Math.random()-0.42)*st.jmp;
-  ret=Math.max(-st.clamp,Math.min(st.clamp,ret));
-  S.prevRet=ret;
-  S.svol=0.9*S.svol+0.1*(st.vol+Math.abs(ret)*0.4);
-  const nv=Math.max(0.01,+(last*(1+ret)).toFixed(2));
-  S.series.push(nv);
-  if(nv>S.peak)S.peak=nv;
-
-  if(!S.curCandle)S.curCandle={o:last,h:last,l:last,c:last,ticks:0};
-  S.curCandle.h=Math.max(S.curCandle.h,nv);
-  S.curCandle.l=Math.min(S.curCandle.l,nv);
-  S.curCandle.c=nv;
-  S.curCandle.ticks++;
-  if(S.curCandle.ticks>=5){
-    S.candles.push({o:S.curCandle.o,h:S.curCandle.h,l:S.curCandle.l,c:S.curCandle.c});
-    if(S.candles.length>45)S.candles.shift();
-    S.curCandle={o:nv,h:nv,l:nv,c:nv,ticks:0};
-  }
-  if(S.series.length>140)S.series.shift();
-  draw();
-  updatePnlBadge();
+  drawChart();
 }
 
 function cashOut(){
-  if(S.phase!=='run')return;
-  clearInterval(simTimer);
-  const rawVal=S.series[S.series.length-1]||S.stake;
-  const diff=rawVal-S.stake;
-  const multFactor=1+(S.mult*0.15);
-  const payout=diff>0?+(S.stake+diff*multFactor).toFixed(2):+rawVal.toFixed(2);
-  const won=payout>=S.stake;
-  S.wallet=+(S.wallet+payout).toFixed(2);
-  S.phase='idle';
-  STATS.cashOuts++;
-  if(won){
-    STATS.wins++;
-    if(STOCKS[sel].sym===hotStock().sym)STATS.hotWins++;
-  }
+  if(S.phase!=='run'||S.series.length<2)return;
+  clearInterval(timer);
+  const curVal=S.series[S.series.length-1];
+  const rawDiff=curVal-S.stake;
+  const mult=1+S.mult+treeProfitMult();
+  const finalReturn=rawDiff>0?+(S.stake+rawDiff*mult).toFixed(2):+curVal.toFixed(2);
+  const pnl=+(finalReturn-S.stake).toFixed(2);
+  const win=pnl>=0;
+
+  S.wallet=+(S.wallet+finalReturn).toFixed(2);
   if(S.wallet>BEST){BEST=S.wallet;saveBest()}
+  S.phase='idle';
+
+  STATS.cashOuts=(STATS.cashOuts||0)+1;
+  if(win){
+    STATS.wins=(STATS.wins||0)+1;
+    if(sel===hotIdx)STATS.hotWins=(STATS.hotWins||0)+1;
+  }
   saveStats();
+
+  const st=STOCKS[sel]||STOCKS[0];
+  HIST.unshift({sym:st.sym,pnl,win});
+  if(HIST.length>12)HIST.pop();
+
+  S.msg=win
+    ?`Cashed out of ${st.sym} for ${fmt(finalReturn)} (${pnl>=0?'+':''}${fmt(pnl)})!`
+    :`Closed ${st.sym} at ${fmt(finalReturn)} (${fmt(pnl)}). Ready for the next trade.`;
+
+  bell(win);
   checkMilestones();
-  bell(won);
-  S.msg=won
-    ?`Cashed out for ${fmt(payout)} (${payout>=S.stake?'+'+fmt(payout-S.stake):fmt(payout-S.stake)})!`
-    :`Closed at ${fmt(payout)}. Pick an amount to invest, then press Start.`;
   ui();
+  drawChart();
 }
 
-function startRebirth(){
-  if(RBbusy||S.wallet<REBIRTH_COST)return;
-  RBbusy=true;clearInterval(simTimer);
-  const w=$('whiteout');w.classList.remove('out');void w.offsetWidth;w.classList.add('on');
-  tone(220,0,3.2,'sine',0.04,880);
-  setTimeout(()=>{
-    RB++;RP+=1;RBpending=true;saveRb();
-    resetRun(true);
-    w.classList.remove('on');w.classList.add('out');
-    bell(true);
-    RBbusy=false;
-    checkMilestones();
-    openTreeModal();
-    ui();
-  },3300);
-}
-
-function resetRun(keepRebirth=true){
-  clearInterval(simTimer);
-  if(!keepRebirth){RB=0;RP=0;RBpending=false;RBTREE={cash:0,speed:0,luck:0};saveRb()}
-  const baseCash=150+(150*(RBTREE.cash||0));
+function resetRun(){
+  clearInterval(timer);
+  const startCash=+(141+treeStartBonus()).toFixed(2);
   S={
-    wallet:baseCash,worker:null,luck:0,mult:0,slow:false,
-    phase:'idle',stake:0,entryPrice:70.98,series:[],candles:[],curCandle:null,prevRet:0,svol:.015,peak:0,
+    wallet:startCash,worker:null,luck:0,mult:0,slow:false,
+    phase:'idle',stake:0,series:[],candles:[],peak:0,
     msg:'Pick an amount to invest, then press Start. The rest of your cash stays safe.'
   };
   if(S.wallet>BEST){BEST=S.wallet;saveBest()}
   $('amt').value=String(Math.max(1,Math.floor(S.wallet*0.5)));
-  ui();draw();
+  ui();
+  drawChart();
 }
 
-/* ---------- workers ---------- */
-function popIncome(r){
-  const e=document.createElement('span');e.className='pop';e.textContent='+$'+r.toFixed(2);
-  $('slot').appendChild(e);setTimeout(()=>e.remove(),900);
-}
 let workerTimer=null;
 function restartWorkerLoop(){
   clearInterval(workerTimer);
   workerTimer=setInterval(()=>{
     if(S&&S.worker){
-      const amt=+(S.worker.rate*Math.pow(1.25,RBTREE.speed||0)).toFixed(2);
+      const amt=+(S.worker.rate*treeSpeedMult()).toFixed(2);
       S.wallet=+(S.wallet+amt).toFixed(2);
       if(S.wallet>BEST){BEST=S.wallet;saveBest()}
-      popIncome(amt);
-      checkMilestones();
+      const sl=$('slot');
+      if(sl){
+        const pop=document.createElement('span');
+        pop.className='pop';
+        pop.textContent='+$'+amt.toFixed(2);
+        sl.appendChild(pop);
+        setTimeout(()=>pop.remove(),900);
+      }
       ui();
     }
   },workerIntervalMs());
 }
 
-function openHire(){
-  $('hgrid').innerHTML=WORKERS.map((w,idx)=>{
-    const mult=Math.pow(1.25,RBTREE.speed||0);
-    const ratePerSec=(w.rate*mult).toFixed(2);
-    const can=!S.worker&&S.wallet>=w.cost;
-    return `<div class="hcard">
-      <div>${avatar(w.tier,48)}</div>
-      <b>${w.name}</b>
-      <div class="role">${w.role}</div>
-      <div class="rate">+$${ratePerSec}/s</div>
-      <button data-w="${idx}" ${can?'':'disabled'}>${S.worker?'Slot Full':`Hire (${fmt(w.cost)})`}</button>
-    </div>`;
-  }).join('');
-  $('hgrid').querySelectorAll('button[data-w]').forEach(btn=>{
-    btn.onclick=()=>{
-      const w=WORKERS[+btn.dataset.w];
-      if(!w||S.worker||S.wallet<w.cost)return;
-      S.wallet=+(S.wallet-w.cost).toFixed(2);
-      S.worker={...w};
-      STATS.hires++;saveStats();checkMilestones();ching();
-      $('hireOv').classList.remove('open');
-      ui();
-    };
+/* ---------- branching rebirth skill tree ---------- */
+const REBIRTH_COST=250000;
+const TREE_CASH_MAP={
+  root:150,
+  f_cash1:250,
+  f_cash2:600,
+  f_cash3:1200,
+  f_vault:2500,
+  m_spd1:100,
+  m_cap:500,
+  m_overdrive:1800,
+  p_zen:400,
+  p_edge:950
+};
+const SKILL_NODES=[
+  // Core root
+  {id:'root',branch:'Core',icon:'🌱',name:'Market Awakening',desc:'Start every run with +$150 cash.',cost:1,x:300,y:405,req:[]},
+
+  // Fortune branch (left)
+  {id:'f_cash1',branch:'Fortune',icon:'💰',name:'Seed Capital',desc:'Start every run with +$250 cash.',cost:1,x:215,y:355,req:['root']},
+  {id:'f_luck1',branch:'Fortune',icon:'🍀',name:'Favor of Odds',desc:'Gain +1 base Luck (up to Lv.10).',cost:1,x:135,y:305,req:['f_cash1']},
+  {id:'f_cash2',branch:'Fortune',icon:'🏦',name:'Vault Cushion',desc:'Start every run with +$600 cash.',cost:2,x:85,y:225,req:['f_luck1']},
+  {id:'f_luck2',branch:'Fortune',icon:'✨',name:'High Roller Aura',desc:'Gain +2 base Luck (up to Lv.10).',cost:2,x:185,y:215,req:['f_luck1']},
+  {id:'f_cash3',branch:'Fortune',icon:'💼',name:'Angel Syndicate',desc:'Start every run with +$1,200 cash.',cost:2,x:75,y:135,req:['f_cash2']},
+  {id:'f_luck3',branch:'Fortune',icon:'🌟',name:'Starlight Streak',desc:'Gain +2 base Luck (up to Lv.10) and +10% win profit.',cost:3,x:175,y:125,req:['f_luck2','f_cash2']},
+  {id:'f_vault',branch:'Fortune',icon:'👑',name:'Golden Reserve',desc:'Start every run with +$2,500 cash and +1 base Luck.',cost:3,x:120,y:52,req:['f_cash3','f_luck3']},
+
+  // Momentum branch (center/top)
+  {id:'m_spd1',branch:'Momentum',icon:'⚡',name:'Brisk Desk',desc:'Workers pay +25% faster and start with +$100 cash.',cost:1,x:300,y:320,req:['root']},
+  {id:'m_spd2',branch:'Momentum',icon:'🔥',name:'Rapid Tape',desc:'Workers pay +30% faster.',cost:1,x:255,y:235,req:['m_spd1']},
+  {id:'m_hot',branch:'Momentum',icon:'⭐',name:'Hot Stock Radar',desc:'Hot stocks give an extra +0.6% upward nudge per tick.',cost:2,x:345,y:235,req:['m_spd1']},
+  {id:'m_spd3',branch:'Momentum',icon:'🚀',name:'Turbo Ledger',desc:'Workers pay +40% faster.',cost:2,x:255,y:145,req:['m_spd2']},
+  {id:'m_surge',branch:'Momentum',icon:'💥',name:'Bullish Surge',desc:'+15% extra profit on winning cash-outs and +1 Luck.',cost:2,x:345,y:145,req:['m_hot','m_spd2']},
+  {id:'m_cap',branch:'Momentum',icon:'🏆',name:'Compound Surge',desc:'Start with +$500 cash and +20% win profit.',cost:3,x:250,y:62,req:['m_spd3','m_surge']},
+  {id:'m_overdrive',branch:'Momentum',icon:'⚡',name:'Market Overdrive',desc:'Workers pay +55% faster and start with +$1,800 cash.',cost:3,x:355,y:62,req:['m_surge','m_spd3']},
+
+  // Precision branch (right)
+  {id:'p_slow',branch:'Precision',icon:'🐢',name:'Calm Tape',desc:'Chart ticks run 25% slower on every run.',cost:1,x:385,y:355,req:['root']},
+  {id:'p_mult1',branch:'Precision',icon:'📈',name:'Sharper Exit',desc:'Winning cash-outs gain +15% extra profit.',cost:1,x:465,y:305,req:['p_slow']},
+  {id:'p_steady',branch:'Precision',icon:'🛡️',name:'Steady Hands',desc:'Chart ticks run another 20% slower.',cost:2,x:415,y:215,req:['p_mult1']},
+  {id:'p_mult2',branch:'Precision',icon:'💎',name:'Apex Execution',desc:'Winning cash-outs gain +25% extra profit.',cost:2,x:515,y:225,req:['p_mult1']},
+  {id:'p_zen',branch:'Precision',icon:'🎯',name:'Cold Calculus',desc:'Start with +$400 cash and +1 base Luck.',cost:2,x:425,y:125,req:['p_steady','p_mult2']},
+  {id:'p_mult3',branch:'Precision',icon:'🦅',name:'Hawkeye Payout',desc:'Winning cash-outs gain +35% extra profit.',cost:3,x:525,y:135,req:['p_mult2']},
+  {id:'p_edge',branch:'Precision',icon:'🌌',name:'Grandmaster Edge',desc:'Start with +$950 cash, +1 Luck, and +20% win profit.',cost:3,x:480,y:52,req:['p_zen','p_mult3']}
+];
+
+let RB=0, RP=0, RBpending=false, RBbusy=false, UNLOCKED={}, selectedSkillId='root';
+try{
+  const d=JSON.parse(safeGet('tapout-rebirth'));
+  if(d){
+    RB=d.n||0;
+    RP=typeof d.rp==='number'?d.rp:Math.max(0,(d.n||0)-Object.values(d.nodes||{}).filter(Boolean).length);
+    RBpending=!!d.pending;
+    if(d.nodes&&typeof d.nodes==='object')UNLOCKED=d.nodes;
+  }
+}catch(e){}
+function saveRb(){safeSet('tapout-rebirth',JSON.stringify({n:RB,rp:RP,pending:RBpending,nodes:UNLOCKED}))}
+
+function treeStartBonus(){
+  let b=0;
+  Object.keys(TREE_CASH_MAP).forEach(id=>{if(UNLOCKED[id])b+=TREE_CASH_MAP[id]});
+  return b;
+}
+function treeLuckBonus(){
+  let l=0;
+  if(UNLOCKED.f_luck1)l+=1;
+  if(UNLOCKED.f_luck2)l+=2;
+  if(UNLOCKED.f_luck3)l+=2;
+  if(UNLOCKED.f_vault)l+=1;
+  if(UNLOCKED.m_surge)l+=1;
+  if(UNLOCKED.p_zen)l+=1;
+  if(UNLOCKED.p_edge)l+=1;
+  return l;
+}
+function treeSpeedMult(){
+  let m=1;
+  if(UNLOCKED.m_spd1)m*=1.25;
+  if(UNLOCKED.m_spd2)m*=1.30;
+  if(UNLOCKED.m_spd3)m*=1.40;
+  if(UNLOCKED.m_overdrive)m*=1.55;
+  return m;
+}
+function treeProfitMult(){
+  let p=0;
+  if(UNLOCKED.p_mult1)p+=0.15;
+  if(UNLOCKED.p_mult2)p+=0.25;
+  if(UNLOCKED.p_mult3)p+=0.35;
+  if(UNLOCKED.f_luck3)p+=0.10;
+  if(UNLOCKED.m_surge)p+=0.15;
+  if(UNLOCKED.m_cap)p+=0.20;
+  if(UNLOCKED.p_edge)p+=0.20;
+  return p;
+}
+function treeSlowFactor(){
+  let f=1;
+  if(UNLOCKED.p_slow)f*=1.25;
+  if(UNLOCKED.p_steady)f*=1.20;
+  return f;
+}
+function treeHotBonus(){return UNLOCKED.m_hot?0.006:0}
+
+const LK=()=>Math.min(10,S.luck+treeLuckBonus());
+const workerIntervalMs=()=>Math.max(220,Math.round(1000/treeSpeedMult()));
+const canUnlockSkill=node=>!UNLOCKED[node.id]&&(node.req.length===0||node.req.some(r=>!!UNLOCKED[r]));
+restartWorkerLoop();
+
+function renderRbTree(){
+  const ownedCount=SKILL_NODES.filter(n=>UNLOCKED[n.id]).length;
+  $('rbPtsLbl').textContent=`Rebirth Points: ${RP} RP  (Nodes: ${ownedCount}/${SKILL_NODES.length} · Rebirths: ${RB})`;
+  $('rbRefundBtn').disabled=ownedCount<=0;
+
+  const treeContainer=$('rbTree')||$('rbMap');
+  if(!treeContainer)return;
+
+  treeContainer.querySelectorAll('.rb-node').forEach(el=>el.remove());
+
+  const map=$('rbMap')||treeContainer;
+  const svg=$('rbLines');
+  if(svg){
+    let linesHtml='';
+    SKILL_NODES.forEach(node=>{
+      node.req.forEach(parentId=>{
+        const parent=SKILL_NODES.find(x=>x.id===parentId);
+        if(!parent)return;
+        const activeEdge=!!(UNLOCKED[node.id]&&UNLOCKED[parent.id]);
+        const readyEdge=!UNLOCKED[node.id]&&!!UNLOCKED[parent.id];
+        const stroke=activeEdge?'#c084fc':(readyEdge?'#eab30888':'#283554');
+        const sw=activeEdge?'3':'2';
+        linesHtml+=`<line x1="${parent.x}" y1="${parent.y}" x2="${node.x}" y2="${node.y}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
+      });
+    });
+    svg.innerHTML=linesHtml;
+  }
+
+  SKILL_NODES.forEach(node=>{
+    const owned=!!UNLOCKED[node.id];
+    const avail=canUnlockSkill(node);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='rb-node'+(owned?' owned':(avail?' avail':' locked'))+(selectedSkillId===node.id?' selected':'');
+    if(map.id==='rbMap'){
+      btn.style.left=(node.x/600*100)+'%';
+      btn.style.top=(node.y/460*100)+'%';
+    }
+    btn.textContent=node.icon;
+    btn.title=`${node.name} (${node.cost} RP)`;
+    btn.onclick=()=>{selectedSkillId=node.id;renderRbTree()};
+    map.appendChild(btn);
   });
-  $('hireOv').classList.add('open');
+
+  const selNode=SKILL_NODES.find(x=>x.id===selectedSkillId)||SKILL_NODES[0];
+  const owned=!!UNLOCKED[selNode.id];
+  const avail=canUnlockSkill(selNode);
+  const canAfford=avail&&RP>=selNode.cost;
+  if($('rbInspIco'))$('rbInspIco').textContent=selNode.icon;
+  if($('rbInspTitle'))$('rbInspTitle').textContent=selNode.name;
+  if($('rbInspBranch'))$('rbInspBranch').textContent=`${selNode.branch} Branch`;
+  if($('rbInspDesc'))$('rbInspDesc').textContent=selNode.desc;
+  if($('rbInspCost'))$('rbInspCost').textContent=owned?'Status: Unlocked':`Cost: ${selNode.cost} RP`+(avail?'':' · Unlock a connected parent node first');
+  const uBtn=$('rbUnlockBtn');
+  if(uBtn){
+    uBtn.disabled=!canAfford;
+    uBtn.textContent=owned?'Unlocked':(canAfford?`Unlock (${selNode.cost} RP)`:(avail?`Need ${selNode.cost} RP`:'Locked'));
+    uBtn.onclick=()=>{
+      if(!canAfford)return;
+      RP-=selNode.cost;
+      UNLOCKED[selNode.id]=true;
+      if(TREE_CASH_MAP[selNode.id]){
+        S.wallet=+(S.wallet+TREE_CASH_MAP[selNode.id]).toFixed(2);
+        if(S.wallet>BEST){BEST=S.wallet;saveBest()}
+      }
+      if(selNode.id.startsWith('m_'))restartWorkerLoop();
+      if(selNode.id.startsWith('f_')||selNode.id==='m_surge'||selNode.id.startsWith('p_')){
+        STATS.maxLuck=Math.max(STATS.maxLuck||0,LK());saveStats();
+      }
+      ching();saveRb();renderRbTree();ui();
+    };
+  }
 }
 
-/* ---------- shop, daily, milestones, leaderboard ---------- */
-function openShop(open){
-  $('drawer').classList.toggle('open',open);
-  $('scrim').classList.toggle('open',open);
-  if(open)renderShop();
+function openTreeModal(){
+  renderRbTree();
+  $('rbHint').textContent=RP>0
+    ?`You have ${RP} unspent Rebirth Point${RP===1?'':'s'}! Pick a connected node to unlock.`
+    :'Allocate your Rebirth Points along the Fortune, Momentum, or Precision branches.';
+  $('rbOv').classList.add('open');
 }
+
+function closeTreeModal(){
+  RBpending=false;
+  saveRb();
+  $('rbOv').classList.remove('open');
+  ui();
+}
+
+function refundRbTree(){
+  let refunded=0;
+  SKILL_NODES.forEach(node=>{
+    if(UNLOCKED[node.id]){
+      refunded+=node.cost||1;
+      UNLOCKED[node.id]=false;
+    }
+  });
+  if(refunded<=0)return;
+  RP+=refunded;
+  saveRb();
+  restartWorkerLoop();
+  renderRbTree();
+  ui();
+  showToast(`Refunded ${refunded} RP`);
+}
+
+function startRebirth(){
+  if(RBbusy||S.wallet<REBIRTH_COST)return;
+  RBbusy=true;
+  clearInterval(timer);
+  ac();
+  ['hireOv','mileOv','dailyOv','lbOv'].forEach(id=>$(id).classList.remove('open'));
+  $('shopBackdrop').classList.remove('open');
+  tone(200,0,3.3,'sine',0.05,800);
+  tone(300,0,3.3,'triangle',0.025,1200);
+  const w=$('whiteout');
+  w.classList.remove('out');
+  void w.offsetWidth;
+  w.classList.add('on');
+  ui();
+  setTimeout(()=>{
+    RB++;
+    RP+=3;
+    RBpending=true;
+    saveRb();
+    resetRun();
+    w.classList.remove('on');
+    w.classList.add('out');
+    bell(true);
+    RBbusy=false;
+    checkMilestones();
+    openTreeModal();
+    ui();
+  },3400);
+}
+
+function renderBuffs(){
+  const chips=[];
+  if(RB>0)chips.push(`🔁 Rebirths x${RB}`);
+  if(RP>0)chips.push(`✨ ${RP} RP available`);
+  const unlockedCount=SKILL_NODES.filter(n=>UNLOCKED[n.id]).length;
+  if(unlockedCount>0)chips.push(`🌳 Tree Nodes: ${unlockedCount}/${SKILL_NODES.length}`);
+  if(S.slow)chips.push('🐢 Slow Tape');
+  $('buffs').innerHTML=chips.map(c=>`<span class="bchip">${c}</span>`).join('');
+}
+
+function renderHistory(){
+  $('histStrip').innerHTML=HIST.map(h=>
+    `<span class="h-pill ${h.win?'win':'loss'}">${h.sym} ${h.pnl>=0?'+':''}${fmt(h.pnl)}</span>`
+  ).join('');
+}
+
+function ui(){
+  $('cashLbl').textContent=fmt(S.wallet);
+  const multTotal=(1+S.mult+treeProfitMult()).toFixed(2);
+  $('bonusLbl').textContent=`Luck ${LK()} | x${multTotal}`;
+  $('msgLbl').textContent=S.msg;
+
+  $('rebirthBtn').disabled=RBbusy||S.wallet<REBIRTH_COST;
+  $('startBtn').disabled=S.phase==='run'||S.wallet<1;
+  $('cashBtn').disabled=S.phase!=='run'||S.series.length<2;
+
+  const sl=$('slot');
+  if(!S.worker){
+    sl.className='slot';
+    sl.innerHTML='<span class="plus">+</span><span>Hire</span>';
+  }else{
+    sl.className='slot full';
+    const rate=(S.worker.rate*treeSpeedMult()).toFixed(2);
+    sl.innerHTML=`<span>${S.worker.ico}</span><span>${S.worker.name.trim()}</span><span>+$${rate}/s</span>`;
+  }
+
+  renderBuffs();
+  renderStocks();
+  renderActiveHeader();
+  renderHistory();
+}
+
+/* ---------- chart drawing ---------- */
+function drawChart(){
+  const canvas=$('chartCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  const w=Math.max(200,Math.round(rect.width*dpr));
+  const h=Math.max(160,Math.round(rect.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+
+  const st=STOCKS[sel];
+  const padL=14*dpr, padR=68*dpr, padT=18*dpr, padB=20*dpr;
+  const plotW=Math.max(20,w-padL-padR);
+  const plotH=Math.max(20,h-padT-padB);
+
+  const vals=S.series.length>0?S.series:[st.base];
+  let minV=Math.min(...vals,st.base*0.92);
+  let maxV=Math.max(...vals,st.base*1.08);
+  if(chartMode==='candles'&&S.candles.length>0){
+    minV=Math.min(minV,...S.candles.map(c=>c.l));
+    maxV=Math.max(maxV,...S.candles.map(c=>c.h));
+  }
+  if(maxV-minV<0.01){minV-=1;maxV+=1}
+
+  const yFor=v=>padT+plotH-((v-minV)/(maxV-minV))*plotH;
+
+  // grid lines & right axis prices
+  ctx.strokeStyle='#1b2436';
+  ctx.lineWidth=1*dpr;
+  ctx.fillStyle='#7c8ba6';
+  ctx.font=`${11*dpr}px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif`;
+  ctx.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const frac=i/4;
+    const y=padT+plotH*frac;
+    ctx.beginPath();
+    ctx.moveTo(padL,y);
+    ctx.lineTo(padL+plotW,y);
+    ctx.stroke();
+    const pxVal=maxV-(maxV-minV)*frac;
+    ctx.fillText('$'+pxVal.toFixed(2),padL+plotW+8*dpr,y+4*dpr);
+  }
+
+  // entry dashed line
+  const entryY=yFor(st.base);
+  ctx.save();
+  ctx.setLineDash([5*dpr,5*dpr]);
+  ctx.strokeStyle='#475569';
+  ctx.lineWidth=1.2*dpr;
+  ctx.beginPath();
+  ctx.moveTo(padL,entryY);
+  ctx.lineTo(padL+plotW,entryY);
+  ctx.stroke();
+  ctx.restore();
+  $('entryTag').style.top=(entryY/dpr)+'px';
+
+  if(S.series.length<2){
+    ctx.fillStyle='#64748b';
+    ctx.font=`${13*dpr}px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText('Market closed · press Start to begin trading',padL+plotW/2,padT+plotH/2);
+    return;
+  }
+
+  if(chartMode==='candles'&&S.candles.length>1){
+    const stepX=plotW/Math.max(1,S.candles.length);
+    const bodyW=Math.max(2*dpr,stepX*0.62);
+    S.candles.forEach((c,idx)=>{
+      const cx=padL+idx*stepX+stepX/2;
+      const up=c.c>=c.o;
+      ctx.strokeStyle=up?'#4ade80':'#f87171';
+      ctx.fillStyle=up?'#4ade80':'#f87171';
+      ctx.lineWidth=1.2*dpr;
+      ctx.beginPath();
+      ctx.moveTo(cx,yFor(c.h));
+      ctx.lineTo(cx,yFor(c.l));
+      ctx.stroke();
+      const topY=yFor(Math.max(c.o,c.c));
+      const botY=yFor(Math.min(c.o,c.c));
+      ctx.fillRect(cx-bodyW/2,topY,bodyW,Math.max(2*dpr,botY-topY));
+    });
+  }else{
+    const stepX=plotW/Math.max(1,S.series.length-1);
+    const lastPx=S.series[S.series.length-1];
+    const up=lastPx>=st.base;
+    ctx.strokeStyle=up?'#4ade80':'#f87171';
+    ctx.lineWidth=2.4*dpr;
+    ctx.beginPath();
+    S.series.forEach((v,idx)=>{
+      const x=padL+idx*stepX;
+      const y=yFor(v);
+      if(idx===0)ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  }
+}
+
+/* ---------- shop, hire, milestones, daily, leaderboard ---------- */
+const SHOP_LINES=[
+  '"Need a lucky clover, a profit amp, or a slower tape?"',
+  '"Every edge counts when the market gets jumpy."',
+  '"Cash out before the red candles eat your lunch!"',
+  '"A passive worker keeps paying while you watch the tape."'
+];
+let shopLineIdx=0;
 function renderShop(){
-  $('shopItems').innerHTML=SHOP.map(it=>{
-    const ok=it.can();
-    const cost=it.cost();
-    const canBuy=ok&&S.wallet>=cost;
-    return `<div class="item">
-      <div><b>${it.name}</b><small>${it.desc}</small></div>
-      <button data-id="${it.id}" ${canBuy?'':'disabled'}>${ok?fmt(cost):'Maxed'}</button>
-    </div>`;
-  }).join('');
-  $('shopItems').querySelectorAll('button[data-id]').forEach(btn=>{
-    btn.onclick=()=>{
-      const it=SHOP.find(x=>x.id===btn.dataset.id);
-      const cost=it.cost();
-      if(!it||!it.can()||S.wallet<cost)return;
-      S.wallet=+(S.wallet-cost).toFixed(2);
-      it.buy();ching();renderShop();ui();
+  $('shopkeeperSay').textContent=SHOP_LINES[shopLineIdx%SHOP_LINES.length];
+  shopLineIdx++;
+  const list=$('shopList');
+  list.innerHTML='';
+  SHOP_ITEMS.forEach(it=>{
+    const c=it.cost();
+    const ok=it.can()&&S.wallet>=c;
+    const row=document.createElement('div');
+    row.className='shop-item';
+    row.innerHTML=`<div><b>${it.name}</b><small>${it.desc}</small></div><button ${ok?'':'disabled'}>${it.can()?fmt(c):'Maxed'}</button>`;
+    row.querySelector('button').onclick=()=>{
+      if(!ok)return;
+      S.wallet=+(S.wallet-c).toFixed(2);
+      it.buy();
+      ching();
+      renderShop();
+      ui();
     };
+    list.appendChild(row);
+  });
+}
+
+function renderHire(){
+  const grid=$('hireGrid');
+  grid.innerHTML='';
+  WORKERS.forEach(w=>{
+    const already=S.worker&&S.worker.name===w.name;
+    const ok=!already&&S.wallet>=w.cost;
+    const card=document.createElement('div');
+    card.className='hire-card';
+    card.innerHTML=`
+      <div class="hire-top">
+        <span style="font-size:24px">${w.ico}</span>
+        <div><b>${w.name.trim()}</b><small>+$${w.rate.toFixed(2)}/s base</small></div>
+      </div>
+      <button ${ok?'':'disabled'}>${already?'Hired':'Hire · '+fmt(w.cost)}</button>
+    `;
+    card.querySelector('button').onclick=()=>{
+      if(!ok)return;
+      S.wallet=+(S.wallet-w.cost).toFixed(2);
+      S.worker={...w};
+      STATS.hires++;
+      saveStats();
+      ching();
+      checkMilestones();
+      renderHire();
+      ui();
+    };
+    grid.appendChild(card);
   });
 }
 
 function renderMiles(){
-  const doneCount=MILESTONES.filter(m=>STATS.claimedMiles.includes(m.id)).length;
-  $('mileSub').textContent=`Unlocked ${doneCount} / ${MILESTONES.length} achievements.`;
-  $('mileList').innerHTML=MILESTONES.map(m=>{
-    const done=STATS.claimedMiles.includes(m.id);
-    return `<div class="m-row ${done?'done':''}">
-      <div class="ic">${m.icon}</div>
-      <div class="bd"><b>${m.name}</b><small>${m.desc}</small></div>
-      <div class="rw">${done?'✓ Claimed':'+'+fmt(m.reward)}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderDaily(){
-  const today=new Date().toISOString().slice(0,10);
-  const lastDay=safeGet('tapout-daily-day')||'';
-  const claimed=lastDay===today;
-  const bonus=100+(RB*50);
-  $('dailyBody').innerHTML=`<div class="item">
-    <div><b>Daily Trader Stipend</b><small>${claimed?'Already claimed today. Come back tomorrow!':'Claim free starting cash once per day.'}</small></div>
-    <button id="claimDailyBtn" ${claimed?'disabled':''}>${claimed?'Claimed':'Claim '+fmt(bonus)}</button>
-  </div>`;
-  const btn=$('claimDailyBtn');
-  if(btn)btn.onclick=()=>{
-    if(safeGet('tapout-daily-day')===today)return;
-    safeSet('tapout-daily-day',today);
-    S.wallet=+(S.wallet+bonus).toFixed(2);
-    if(S.wallet>BEST){BEST=S.wallet;saveBest()}
-    ching();showToast(`Claimed ${fmt(bonus)} daily cash!`);
-    renderDaily();ui();
-  };
-}
-
-function getLb(){
-  try{const arr=JSON.parse(safeGet('tapout-lb-local')||'[]');return Array.isArray(arr)?arr:[]}catch(e){return []}
-}
-function saveLb(arr){safeSet('tapout-lb-local',JSON.stringify(arr.slice(0,20)))}
-function renderLb(){
-  $('lbName').value=safeGet('tapout-player-name')||'';
-  const list=getLb().sort((a,b)=>(b.rb-a.rb)||(b.best-a.best));
-  const myName=(safeGet('tapout-player-name')||'').trim().toLowerCase();
-  $('lbList').innerHTML=list.length?list.map((row,i)=>`
-    <div class="lb-row ${(row.name||'').toLowerCase()===myName?'me':''}">
-      <span class="lb-rk">#${i+1}</span>
-      <span class="lb-nm">${escapeHtml(row.name||'Trader')} ${row.rb>0?`<span class="dash-pill">🔁 x${row.rb}</span>`:''}</span>
-      <span class="lb-sc">${fmt(row.best)}</span>
-    </div>
-  `).join(''):'<p class="sub">No scores saved yet. Enter your name and click Save Score!</p>';
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-/* ---------- rendering ---------- */
-function renderStocks(){
-  const maxPage=Math.max(0,Math.ceil(STOCKS.length/PAGE_SIZE)-1);
-  if(page>maxPage)page=maxPage;
-  const start=page*PAGE_SIZE;
-  const slice=STOCKS.slice(start,start+PAGE_SIZE);
-  const hotSym=hotStock().sym;
-  $('pageNum').textContent=`${page+1}/${maxPage+1}`;
-  $('stocks').innerHTML=slice.map((st,offset)=>{
-    const idx=start+offset;
-    const active=idx===sel;
-    const isHot=st.sym===hotSym;
-    return `<button class="st ${active?'active':''}" data-idx="${idx}">
-      ${isHot?'<span class="hotstar" title="Hot Stock">⭐</span>':''}
-      <div class="ico">${stockIconSvg(st.sym,st.color)}</div>
-      <div class="meta">
-        <div class="row1"><span class="sym">${st.sym}</span><span class="nm">${st.name}</span></div>
-        <div class="rsk" style="color:${st.color}">Risk: ${st.risk}</div>
-      </div>
-    </button>`;
-  }).join('');
-  $('stocks').querySelectorAll('.st').forEach(el=>{
-    el.onclick=()=>{
-      sel=+el.dataset.idx;
-      renderStocks();updateChartHeader();draw();
-    };
+  const list=$('mileList');
+  list.innerHTML='';
+  MILESTONES.forEach(m=>{
+    const done=!!CLAIMED[m.id]||m.check();
+    const row=document.createElement('div');
+    row.className='mile-row'+(done?' done':'');
+    row.innerHTML=`
+      <div><b>${m.icon} ${m.name}</b><small>${m.desc}</small></div>
+      <span class="mile-badge">${done?'✓ Unlocked':'+'+fmt(m.reward)}</span>
+    `;
+    list.appendChild(row);
   });
 }
 
-function updateChartHeader(){
-  const st=STOCKS[sel];
-  const isHot=st.sym===hotStock().sym;
-  $('cname').textContent=st.sym+(isHot?' ⭐':'');
-  $('crisk').textContent=st.risk;
-  $('csub').textContent=`${st.name} · NASDAQ`;
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function renderDaily(){
+  const k=todayKey();
+  const claimed=!!CLAIMED['daily_'+k];
+  $('dailyInfo').textContent=claimed
+    ?'You already claimed today\'s check-in reward. Come back tomorrow!'
+    :'Claim today\'s check-in bonus of +$120.00 to boost your bankroll.';
+  $('claimDailyBtn').disabled=claimed;
+  $('claimDailyBtn').textContent=claimed?'Claimed Today':'Claim +$120.00';
 }
 
-function updatePnlBadge(){
-  const el=$('pnl');
-  if(S.phase!=='run'||!S.series.length){
-    el.className='pnl flat';return;
-  }
-  const diff=S.series[S.series.length-1]-S.stake;
-  el.textContent=(diff>=0?'+':'')+fmt(diff);
-  el.className='pnl show '+(diff>0.005?'pos':diff<-0.005?'neg':'flat');
-}
-
-function ui(){
-  $('wallet').textContent=fmt(S.wallet);
-  const multVal=(1+S.mult*0.15).toFixed(2);
-  const rbTag=RB>0?` · RB x${RB}`:(RP>0?` · ${RP} RP`:'');
-  $('bonMain').textContent=`Luck ${LK()} | x${multVal}`;
-  $('bonSub').textContent=`Best: ${fmt(BEST)}${rbTag}`;
-
-  $('rebirthBtn').disabled=RBbusy||S.wallet<REBIRTH_COST;
-
-  const sl=$('slot');
-  if(!S.worker){
-    sl.className='slot';sl.innerHTML='<span class="plus">+</span><span>Hire</span>';
-  }else{
-    const spd=Math.pow(1.25,RBTREE.speed||0);
-    sl.className='slot full';
-    sl.innerHTML=`<div class="av">${avatar(S.worker.tier,28)}</div><span>${S.worker.name}</span><span>+$${(S.worker.rate*spd).toFixed(2)}/s</span>`;
-  }
-
-  $('status').textContent=S.msg;
-  const go=$('go'), cash=$('cashBtn');
-  if(S.phase==='run'){
-    go.disabled=true;
-    cash.disabled=false;
-    cash.className='go cash';
-    $('amt').disabled=true;
-  }else{
-    go.disabled=S.wallet<1;
-    cash.disabled=true;
-    cash.className='go cash-idle';
-    $('amt').disabled=false;
-  }
-  updatePnlBadge();
-}
-
-/* ---------- canvas chart matching screenshot ---------- */
-const canvas=$('c'), ctx2d=canvas.getContext('2d');
-function resizeCanvas(){
-  const r=canvas.parentElement.getBoundingClientRect();
-  const dpr=window.devicePixelRatio||1;
-  canvas.width=Math.max(1,Math.floor(r.width*dpr));
-  canvas.height=Math.max(1,Math.floor(r.height*dpr));
-  ctx2d.setTransform(dpr,0,0,dpr,0,0);
-  draw();
-}
-
-function draw(){
-  const w=canvas.width/(window.devicePixelRatio||1);
-  const h=canvas.height/(window.devicePixelRatio||1);
-  ctx2d.clearRect(0,0,w,h);
-
-  const leftX=18, rightAxisW=72, rightX=w-rightAxisW, topY=68, botY=h-22;
-  const plotH=Math.max(60,botY-topY);
-
-  // horizontal & vertical subtle grid lines
-  ctx2d.strokeStyle='#151e31';ctx2d.lineWidth=1;
-  const rows=5;
-  for(let r=0;r<=rows;r++){
-    const gy=topY+(r/rows)*plotH;
-    ctx2d.beginPath();ctx2d.moveTo(leftX,gy);ctx2d.lineTo(rightX,gy);ctx2d.stroke();
-  }
-  const cols=8;
-  for(let c=1;c<cols;c++){
-    const gx=leftX+(c/cols)*(rightX-leftX);
-    ctx2d.beginPath();ctx2d.moveTo(gx,topY);ctx2d.lineTo(gx,botY);ctx2d.stroke();
-  }
-
-  const running=S.phase==='run'&&S.series.length>1;
-  const baseRef=running?S.stake:S.entryPrice;
-  const pts=running?S.series:[baseRef];
-  const minV=running?Math.min(...pts,baseRef):baseRef*0.88;
-  const maxV=running?Math.max(...pts,baseRef):baseRef*1.12;
-  const pad=Math.max(0.25,(maxV-minV)*0.18);
-  const lo=minV-pad, hi=maxV+pad;
-  const toY=v=>botY-((v-lo)/Math.max(0.01,hi-lo))*plotH;
-  const toX=(i,n)=>leftX+(n<=1?0:(i/Math.max(1,n-1))*(rightX-leftX));
-
-  // right-side price labels
-  ctx2d.fillStyle='#64748b';ctx2d.font='600 11px system-ui,-apple-system,sans-serif';ctx2d.textAlign='left';
-  for(let r=0;r<=rows;r++){
-    const frac=1-(r/rows);
-    const val=lo+frac*(hi-lo);
-    const py=topY+(r/rows)*plotH;
-    ctx2d.fillText('$'+val.toFixed(2),rightX+10,py+4);
-  }
-
-  // dashed entry reference line
-  const entryY=toY(baseRef);
-  ctx2d.save();
-  ctx2d.setLineDash([4,4]);
-  ctx2d.strokeStyle='#334155';
-  ctx2d.lineWidth=1.2;
-  ctx2d.beginPath();ctx2d.moveTo(leftX,entryY);ctx2d.lineTo(rightX,entryY);ctx2d.stroke();
-  ctx2d.restore();
-
-  // ENTRY pill on right axis
-  const pillW=52, pillH=20, pillX=rightX+8, pillY=Math.max(topY-6,Math.min(botY-14,entryY-pillH/2));
-  ctx2d.fillStyle='#2a3752';
-  ctx2d.beginPath();ctx2d.roundRect(pillX,pillY,pillW,pillH,5);ctx2d.fill();
-  ctx2d.fillStyle='#e2e8f0';ctx2d.font='800 10px system-ui,-apple-system,sans-serif';ctx2d.textAlign='center';
-  ctx2d.fillText('ENTRY',pillX+pillW/2,pillY+13.5);
-
-  if(!running){
-    ctx2d.fillStyle='#64748b';ctx2d.font='600 13px system-ui,-apple-system,sans-serif';ctx2d.textAlign='center';
-    ctx2d.fillText('Market closed · press Start to begin trading',leftX+(rightX-leftX)/2,entryY-10);
+let LB=[];
+try{const l=JSON.parse(safeGet('tapout-lb'));if(Array.isArray(l))LB=l}catch(e){}
+function saveLb(){safeSet('tapout-lb',JSON.stringify(LB))}
+function renderLb(){
+  const list=$('lbList');
+  list.innerHTML='';
+  const sorted=[...LB].sort((a,b)=>b.best-a.best).slice(0,8);
+  if(sorted.length===0){
+    list.innerHTML='<div class="lb-row"><span>No scores saved yet</span><span>'+fmt(BEST)+'</span></div>';
     return;
   }
-
-  if(chartMode==='candle'&&S.candles.length){
-    const allC=S.curCandle?[...S.candles,S.curCandle]:S.candles;
-    const cw=Math.max(5,Math.min(18,(rightX-leftX)/Math.max(10,allC.length*1.6)));
-    allC.forEach((c,i)=>{
-      const cx=toX(i,allC.length);
-      const up=c.c>=c.o;
-      ctx2d.strokeStyle=up?'#4ade80':'#f87171';
-      ctx2d.fillStyle=up?'#4ade80':'#f87171';
-      ctx2d.beginPath();ctx2d.moveTo(cx,toY(c.h));ctx2d.lineTo(cx,toY(c.l));ctx2d.stroke();
-      const y1=toY(Math.max(c.o,c.c)), y2=toY(Math.min(c.o,c.c));
-      ctx2d.fillRect(cx-cw/2,y1,cw,Math.max(2,y2-y1));
-    });
-  }else{
-    const col=pts[pts.length-1]>=S.stake?'#4ade80':'#f87171';
-    ctx2d.strokeStyle=col;ctx2d.lineWidth=2.5;
-    ctx2d.beginPath();
-    pts.forEach((v,i)=>{
-      const x=toX(i,pts.length),y=toY(v);
-      if(i===0)ctx2d.moveTo(x,y);else ctx2d.lineTo(x,y);
-    });
-    ctx2d.stroke();
-
-    const lx=toX(pts.length-1,pts.length), ly=toY(pts[pts.length-1]);
-    ctx2d.fillStyle=col;ctx2d.beginPath();ctx2d.arc(lx,ly,4.5,0,Math.PI*2);ctx2d.fill();
-  }
+  sorted.forEach((entry,i)=>{
+    const row=document.createElement('div');
+    row.className='lb-row';
+    row.innerHTML=`<span>#${i+1} <strong>${entry.name}</strong></span><span>${fmt(entry.best)}</span>`;
+    list.appendChild(row);
+  });
 }
 
-/* ---------- events & init ---------- */
-$('go').onclick=startRun;
-$('cashBtn').onclick=cashOut;
-$('shopBtn').onclick=()=>openShop(true);
-$('closeShop').onclick=()=>openShop(false);
-$('scrim').onclick=()=>openShop(false);
-$('resetBtn').onclick=()=>{$('confirmOv').classList.add('open')};
-$('no').onclick=()=>$('confirmOv').classList.remove('open');
-$('yes').onclick=()=>{$('confirmOv').classList.remove('open');openShop(false);resetRun(true)};
-$('slot').onclick=openHire;
+/* ---------- events ---------- */
+$('shopBtn').onclick=()=>{renderShop();$('shopBackdrop').classList.add('open')};
+$('closeShop').onclick=()=>$('shopBackdrop').classList.remove('open');
+$('shopBackdrop').onclick=e=>{if(e.target.id==='shopBackdrop')$('shopBackdrop').classList.remove('open')};
+
+$('slot').onclick=()=>{renderHire();$('hireOv').classList.add('open')};
 $('closeHire').onclick=()=>$('hireOv').classList.remove('open');
-$('musBtn').onclick=toggleMusic;
-$('treeBtn').onclick=openTreeModal;
-$('rbContinueBtn').onclick=closeTreeModal;
-$('rbRefundBtn').onclick=refundRbTree;
-$('rebirthBtn').onclick=startRebirth;
+
+$('mileBtn').onclick=()=>{checkMilestones();renderMiles();$('mileOv').classList.add('open')};
+$('closeMile').onclick=()=>$('mileOv').classList.remove('open');
+
 $('dailyBtn').onclick=()=>{renderDaily();$('dailyOv').classList.add('open')};
 $('closeDaily').onclick=()=>$('dailyOv').classList.remove('open');
-$('mileBtn').onclick=()=>{renderMiles();$('mileOv').classList.add('open')};
-$('closeMile').onclick=()=>$('mileOv').classList.remove('open');
+$('claimDailyBtn').onclick=()=>{
+  const k='daily_'+todayKey();
+  if(CLAIMED[k])return;
+  CLAIMED[k]=true;saveClaimed();
+  S.wallet=+(S.wallet+120).toFixed(2);
+  if(S.wallet>BEST){BEST=S.wallet;saveBest()}
+  ching();renderDaily();ui();
+};
+
 $('lbBtn').onclick=()=>{renderLb();$('lbOv').classList.add('open')};
 $('closeLb').onclick=()=>$('lbOv').classList.remove('open');
-$('lbSave').onclick=()=>{
-  const nm=($('lbName').value||'').trim().slice(0,18)||'Trader';
-  safeSet('tapout-player-name',nm);
-  const arr=getLb();
-  const idx=arr.findIndex(x=>(x.name||'').toLowerCase()===nm.toLowerCase());
-  const entry={name:nm,best:Math.max(S.wallet,BEST),rb:RB};
-  if(idx>=0){arr[idx].best=Math.max(arr[idx].best||0,entry.best);arr[idx].rb=Math.max(arr[idx].rb||0,entry.rb)}
-  else arr.push(entry);
-  saveLb(arr);renderLb();showToast('Score saved!');
+$('saveScoreBtn').onclick=()=>{
+  const name=($('traderName').value||'Trader').trim().slice(0,18);
+  const top=Math.max(BEST,S.wallet);
+  LB.push({name,best:top});
+  saveLb();
+  renderLb();
+  showToast('Saved best score to leaderboard');
 };
-$('prevStocks').onclick=()=>{
-  const maxPage=Math.max(0,Math.ceil(STOCKS.length/PAGE_SIZE)-1);
-  page=(page-1+maxPage+1)%(maxPage+1);renderStocks();
+
+$('musBtn').onclick=()=>{
+  musicOn=!musicOn;
+  ac();
+  $('musBtn').classList.toggle('active',musicOn);
+  showToast(musicOn?'Music on':'Music muted');
 };
-$('nextStocks').onclick=()=>{
-  const maxPage=Math.max(0,Math.ceil(STOCKS.length/PAGE_SIZE)-1);
-  page=(page+1)%(maxPage+1);renderStocks();
+
+$('treeBtn').onclick=openTreeModal;
+$('rbContinueBtn').onclick=closeTreeModal;
+$('rbGrantBtn').onclick=()=>{
+  RP+=3;
+  saveRb();
+  ching();
+  renderRbTree();
+  ui();
+  showToast('Added +3 Rebirth Points');
 };
-$('mLine').onclick=()=>{chartMode='line';$('mLine').classList.add('on');$('mCandle').classList.remove('on');draw()};
-$('mCandle').onclick=()=>{chartMode='candle';$('mCandle').classList.add('on');$('mLine').classList.remove('on');draw()};
+$('rbRefundBtn').onclick=refundRbTree;
+$('rebirthBtn').onclick=startRebirth;
+
+$('lineModeBtn').onclick=()=>{
+  chartMode='line';
+  $('lineModeBtn').classList.add('on');
+  $('candleModeBtn').classList.remove('on');
+  drawChart();
+};
+$('candleModeBtn').onclick=()=>{
+  chartMode='candles';
+  $('candleModeBtn').classList.add('on');
+  $('lineModeBtn').classList.remove('on');
+  drawChart();
+};
 
 document.querySelectorAll('.chip').forEach(ch=>{
   ch.onclick=()=>{
-    const f=parseFloat(ch.dataset.f);
-    $('amt').value=String(Math.max(1,Math.floor(S.wallet*f)));
+    const f=parseFloat(ch.dataset.f)||0;
+    $('amt').value=Math.max(1,Math.floor(S.wallet*f));
   };
 });
 
-['hireOv','confirmOv','lbOv','dailyOv','mileOv','rbOv'].forEach(id=>{
+$('startBtn').onclick=startRun;
+$('cashBtn').onclick=cashOut;
+
+['hireOv','mileOv','dailyOv','lbOv','rbOv'].forEach(id=>{
   $(id).onclick=e=>{
     if(e.target.id===id){
       if(id==='rbOv')closeTreeModal();
@@ -1069,24 +1378,19 @@ document.querySelectorAll('.chip').forEach(ch=>{
 
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    openShop(false);
-    ['hireOv','confirmOv','lbOv','dailyOv','mileOv','rbOv'].forEach(id=>{
+    $('shopBackdrop').classList.remove('open');
+    ['hireOv','mileOv','dailyOv','lbOv','rbOv'].forEach(id=>{
       if(id==='rbOv')closeTreeModal();
       else $(id).classList.remove('open');
     });
   }
 });
-window.addEventListener('resize',resizeCanvas);
 
-hotIdx=pickHotIndex(-1);
-if(STOCKS[hotIdx].risk==='Extreme'){STATS.extremeHotSeen=true;saveStats()}
-renderStocks();
-updateChartHeader();
-restartWorkerLoop();
-resetRun(true);
-hotTick();
-resizeCanvas();
-if(RBpending){openTreeModal()}
+window.addEventListener('resize',drawChart);
+
+setInterval(hotTick,1000);
+resetRun();
+if(RBpending)openTreeModal();
 </script>
 </body>
 </html>
